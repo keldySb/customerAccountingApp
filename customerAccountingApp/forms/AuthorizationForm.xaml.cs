@@ -5,16 +5,14 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 
-namespace finalExam_diplom_.controls
+namespace finalExam_diplom_.forms
 {
-    public partial class AuthorizationControl : UserControl
+    public partial class AuthorizationForm : Window
     {
-        public AuthorizationControl()
+        public AuthorizationForm()
         {
             InitializeComponent();
         }
-
-        public event Action Succsessful = delegate { };
 
         private async void Authorization()
         {
@@ -31,13 +29,16 @@ namespace finalExam_diplom_.controls
                 if (users != null)
                 {
                     CurrentUser.Id = users.Id;
-                    Succsessful();
+                    MainWindow mw = new MainWindow();
+                    mw.Show();
+                    this.Close();
                 }
                 else
                 {
                     MessageBox.Show("Неверный логин или пароль");
                 }
-            } catch (HttpRequestException)
+            }
+            catch (HttpRequestException)
             {
                 MessageBox.Show("Не удалось подключиться к серверу авторизации");
             }
@@ -83,7 +84,7 @@ namespace finalExam_diplom_.controls
             if (e.Key == Key.Enter)
             {
                 Authorization();
-            }       
+            }
         }
 
         private void PasswordTextBox_KeyDown(object sender, KeyEventArgs e)

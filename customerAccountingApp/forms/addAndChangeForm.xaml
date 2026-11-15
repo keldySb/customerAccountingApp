@@ -14,8 +14,8 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" Background="white">
-            <Label x:Name="headerLabel" Content="Форма изменения" FontFamily="Bahnschrift Light" FontSize="20" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="20"/>
+        <Border Grid.Row="0" Background="#F6A623">
+            <Label x:Name="headerLabel" Content="Форма изменения" FontFamily="Bahnschrift Light" FontSize="20" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="20" Foreground="#FFFFFF"/>
         </Border>
 
         <Border Grid.Row="1">

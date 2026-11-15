@@ -1,4 +1,5 @@
 ﻿using finalExam_diplom_.controls;
+using finalExam_diplom_.forms;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -9,27 +10,7 @@ namespace finalExam_diplom_
         public MainWindow()
         {
             InitializeComponent();
-        }
-
-        private void CheckStatus()
-        {
-            AuthorizationControl auth = new AuthorizationControl();
-            authControl.Content = auth;
-            authControl.Visibility = Visibility.Visible;
-            MainMenu.Visibility = Visibility.Collapsed;
-            mainControl.Visibility = Visibility.Collapsed;
-            headerTextBox.Text = "Авторизация";
-            auth.Succsessful += Sucsessful;
-        }
-
-        private void Sucsessful()
-        {
-            authControl.Visibility = Visibility.Collapsed;
-            MainMenu.Visibility = Visibility.Visible;
-            mainControl.Visibility = Visibility.Visible;
-
             MainButton_Click(mainButton, new RoutedEventArgs());
-
         }
 
         private void CheckStateButton(object sender)
@@ -67,12 +48,9 @@ namespace finalExam_diplom_
 
         private void SignOutButton_Click(object sender, RoutedEventArgs e)
         {
-            CheckStatus();
-        }
-
-        private void Window_Loaded(object sender, RoutedEventArgs e)
-        {
-            CheckStatus();
+            AuthorizationForm form = new AuthorizationForm();
+            form.Show();
+            this.Close();
         }
     }
 }

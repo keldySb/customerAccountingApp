@@ -5,7 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:finalExam_diplom_.controls"
              mc:Ignorable="d" 
-             d:DesignHeight="850" d:DesignWidth="900" Background="#F7F4EF" HorizontalAlignment="Stretch" VerticalAlignment="Top">
+             d:DesignHeight="850" d:DesignWidth="900" Background="#E3E8ED" HorizontalAlignment="Stretch" VerticalAlignment="Top">
     
     <UserControl.Resources>
         <Style TargetType="Button">
@@ -127,10 +127,14 @@
                 <TextBox x:Name="durationTextBox" IsEnabled="False"/>
 
                 <Label x:Name="clientDescriptionLabel" Content="Описание"/>
-                <TextBox x:Name="clientDescriptionTextBox" Height="100" HorizontalContentAlignment="Left" VerticalContentAlignment="Top" IsEnabled="false" TextWrapping="Wrap"/>
+                <TextBox x:Name="clientDescriptionTextBox" Height="70" MaxWidth="400" HorizontalContentAlignment="Left" TextWrapping="Wrap" AcceptsReturn="True" VerticalContentAlignment="Top" IsEnabled="false"/>
 
                 <Label x:Name="dispatcherDescriptionLabel" Content="Комментарий диспетчера"/>
-                <TextBox x:Name="dispatcherDescriptionTextBox" Height="100" HorizontalContentAlignment="Left" VerticalContentAlignment="Top" TextWrapping="Wrap" AcceptsReturn="True"/>
+                <TextBox x:Name="dispatcherDescriptionTextBox" Height="70" MaxWidth="400" HorizontalContentAlignment="Left" VerticalContentAlignment="Top" TextWrapping="Wrap" AcceptsReturn="True"/>
+
+                <Label x:Name="workCommentLabel" Content="Комментарий по работам ТСС" Visibility="Collapsed"/>
+                <TextBox x:Name="workCommentTextBox" Height="70" MaxWidth="400" HorizontalContentAlignment="Left" VerticalContentAlignment="Top" TextWrapping="Wrap" AcceptsReturn="True" IsEnabled="False" Visibility="Collapsed"/>
+                
             </StackPanel>
         </Border>
 
@@ -166,11 +170,15 @@
 
                 <Label x:Name="decisionLabel" Content="Решение по ответу УК" Visibility="Collapsed"/>
                 <TextBox x:Name="decisionTextBox" HorizontalContentAlignment="Left" 
-                         VerticalContentAlignment="Top" Visibility="Collapsed" IsEnabled="false"/>
+                         VerticalContentAlignment="Top" Visibility="Collapsed" TextWrapping="Wrap" AcceptsReturn="True" IsEnabled="false"/>
 
                 <Label x:Name="organizationDescriptionLabel" Content="Ответ организации" Visibility="Collapsed"/>
-                <TextBox x:Name="organizationDescriptionTextBox" Height="100" HorizontalContentAlignment="Left" 
-                         VerticalContentAlignment="Top" Visibility="Collapsed" IsEnabled="false"/>
+                <TextBox x:Name="organizationDescriptionTextBox" Height="70" HorizontalContentAlignment="Left" MaxWidth="400"
+                         VerticalContentAlignment="Top" Visibility="Collapsed" TextWrapping="Wrap" AcceptsReturn="True" IsEnabled="false"/>
+
+                <Label x:Name="ukWorkCommentLabel" Content="Комментарий по работам УК" Visibility="Collapsed"/>
+                <TextBox x:Name="ukWorkCommentTextBox" Height="70" HorizontalContentAlignment="Left" MaxWidth="400"
+                         VerticalContentAlignment="Top" Visibility="Collapsed" TextWrapping="Wrap" AcceptsReturn="True" IsEnabled="false"/>
             </StackPanel>
         </Border>
 

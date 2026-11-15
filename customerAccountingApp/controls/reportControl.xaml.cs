@@ -11,7 +11,9 @@ namespace finalExam_diplom_.controls
 {
     public partial class reportControl : UserControl
     {
-        private int time;
+        private DateTime? _dateFrom;
+        private DateTime? _dateTo;
+        private bool _isResetDates;
 
         public ISeries[] Series { get; set; } = [];
         public ISeries[] SeriesPriorities { get; set; } = [];
@@ -22,8 +24,20 @@ namespace finalExam_diplom_.controls
             LoadDiagramData();
             LoadReason();
             LoadInformationData();
+        }
 
-            PeriodComboBox.SelectedIndex = 0;
+        private string GetPeriodText()
+        {
+            if (_dateFrom.HasValue && _dateTo.HasValue)
+                return $"С {_dateFrom:dd.MM.yyyy} по {_dateTo:dd.MM.yyyy}";
+
+            if (_dateFrom.HasValue)
+                return $"С {_dateFrom:dd.MM.yyyy}";
+
+            if (_dateTo.HasValue)
+                return $"По {_dateTo:dd.MM.yyyy}";
+
+            return "За все время";
         }
 
         private async void LoadReason()
@@ -48,9 +62,9 @@ namespace finalExam_diplom_.controls
         {
             DiagramsClass count = new DiagramsClass();
 
-            List<DiagramTable> table = await count.GetCountAsync(time, ReasonComboBox.Text, CategoryComboBox.Text);
+            List<DiagramTable> table = await count.GetCountAsync(_dateFrom, _dateTo, ReasonComboBox.Text, CategoryComboBox.Text);
 
-            List<DiagramTable> tablePriorities = await count.GetCountPrioritiesAsync(ReasonComboBox.Text, CategoryComboBox.Text);
+            List<DiagramTable> tablePriorities = await count.GetCountPrioritiesAsync(_dateFrom, _dateTo, ReasonComboBox.Text, CategoryComboBox.Text);
 
             if (table.Count == 0)
             {
@@ -79,7 +93,8 @@ namespace finalExam_diplom_.controls
                         item.Name == "Новая" ? SKColors.DarkGreen :
                         item.Name == "Направлено в УК" ? SKColors.Blue :
                         item.Name == "Получен ответ от УК" ? SKColors.Purple :
-                        item.Name == "В работе" ? SKColors.BlueViolet :
+                        item.Name == "В работе ТСС" ? SKColors.BlueViolet :
+                        item.Name == "В работе УК" ? SKColors.Orange :
                         item.Name == "Выполнено" ? SKColors.YellowGreen :
                         SKColors.Gray),
                 }).ToArray();
@@ -113,9 +128,9 @@ namespace finalExam_diplom_.controls
 
             DiagramsClass countRequest = new DiagramsClass();
 
-            List<DiagramTable> table = await countRequest.GetCountAsync(time, ReasonComboBox.Text, CategoryComboBox.Text);
+            List<DiagramTable> table = await countRequest.GetCountAsync(_dateFrom, _dateTo, ReasonComboBox.Text, CategoryComboBox.Text);
 
-            List<DiagramTable> tablePriorities = await countRequest.GetCountPrioritiesAsync(ReasonComboBox.Text, CategoryComboBox.Text);
+            List<DiagramTable> tablePriorities = await countRequest.GetCountPrioritiesAsync(_dateFrom, _dateTo, ReasonComboBox.Text, CategoryComboBox.Text);
             
 
             for (int i = 0; i < table.Count; i++)
@@ -130,8 +145,11 @@ namespace finalExam_diplom_.controls
                 if (table[i].Name == "Получен ответ от УК")
                     currentStatistic.GetAnswerFromUK = table[i].Count;
 
-                if (table[i].Name == "В работе")
-                    currentStatistic.InWork = table[i].Count;
+                if (table[i].Name == "В работе ТСС")
+                    currentStatistic.InWorkTss = table[i].Count;
+
+                if (table[i].Name == "В работе УК")
+                    currentStatistic.InWorkUk = table[i].Count;
 
                 if (table[i].Name == "Выполнено")
                     currentStatistic.Finished = table[i].Count;
@@ -139,7 +157,7 @@ namespace finalExam_diplom_.controls
 
             CountAllRequests.Text = currentStatistic.Total.ToString();
             CountNewRequests.Text = currentStatistic.New.ToString();
-            CountWorkRequests.Text = (currentStatistic.InWork + currentStatistic.SentUK + currentStatistic.GetAnswerFromUK).ToString();
+            CountWorkRequests.Text = (currentStatistic.InWorkTss + currentStatistic.InWorkUk + currentStatistic.SentUK + currentStatistic.GetAnswerFromUK).ToString();
             CountFinishRequests.Text = currentStatistic.Finished.ToString();
             CountUkRequests.Text = currentStatistic.SentUK.ToString(); 
 
@@ -163,16 +181,17 @@ namespace finalExam_diplom_.controls
                 currentStatistic.HighPriorityPercent = currentStatistic.HighPriority * 100.0 / currentStatistic.Total;
                 currentStatistic.UKPercent = currentStatistic.SentUK * 100.0 / currentStatistic.Total; ;
                 currentStatistic.NewPercent = currentStatistic.New * 100.0 / currentStatistic.Total;
-                currentStatistic.WorkPercent = (currentStatistic.InWork + currentStatistic.SentUK + currentStatistic.GetAnswerFromUK) * 100.0 / currentStatistic.Total;
+                currentStatistic.WorkPercent = (currentStatistic.InWorkTss + currentStatistic.InWorkUk + currentStatistic.SentUK + currentStatistic.GetAnswerFromUK) * 100.0 / currentStatistic.Total;
                 currentStatistic.FinishedPercent = currentStatistic.Finished * 100.0 / currentStatistic.Total;
             }
 
-            informationTextBlock.Text = $"{PeriodComboBox.Text} в системе было зарегистрировано {currentStatistic.Total} заявок: \n\n" +
+            informationTextBlock.Text = $"{GetPeriodText()} в системе было зарегистрировано {currentStatistic.Total} заявок: \n\n" +
                 $"1. Распределение заявок по статусам:\n" +
                 $"     Новые: {currentStatistic.New} \n" +
                 $"     Направлено в УК: {currentStatistic.SentUK} \n" +
                 $"     Получен ответ от УК: {currentStatistic.GetAnswerFromUK} \n" +
-                $"     В работе: {currentStatistic.InWork} \n" +
+                $"     В работе ТСС: {currentStatistic.InWorkTss} \n" +
+                $"     В работе УК: {currentStatistic.InWorkUk} \n" +
                 $"     Выполнено: {currentStatistic.Finished} \n\n" +
                 $"2. Распределение заявок по приоритетам:\n" +
                 $"     Высокий — {currentStatistic.HighPriority}\n" +
@@ -180,9 +199,9 @@ namespace finalExam_diplom_.controls
                 $"     Низкий — {currentStatistic.LowPriority}\n" +
                 $"     Не указан — {currentStatistic.NonePriority}\n\n" +
                 $"3. Дополнительные показатели:\n" +
-                $"     Доля новых заявок, — {Math.Round(currentStatistic.NewPercent)}%.\n" +
+                $"     Доля новых заявок — {Math.Round(currentStatistic.NewPercent)}%.\n" +
                 $"     Доля завершённых заявок — {Math.Round(currentStatistic.FinishedPercent)}%.\n" +
-                $"     Доля заявок, находящихся в работе, — {Math.Round(currentStatistic.WorkPercent)}%.\n" +
+                $"     Доля заявок, находящихся в работе — {Math.Round(currentStatistic.WorkPercent)}%.\n" +
                 $"     Доля заявок с высоким приоритетом — {Math.Round(currentStatistic.HighPriorityPercent)}%.";
             statistic = currentStatistic;
         }
@@ -213,17 +232,13 @@ namespace finalExam_diplom_.controls
 
         private void BackDefaultSettingsButton_Click(object sender, RoutedEventArgs e)
         {
-            PeriodComboBox.SelectedIndex = 0;
+            DateFromPicker.SelectedDate = null;
+            DateToPicker.SelectedDate = null;
+            _dateFrom = null;
+            _dateTo = null;
             ReasonComboBox.SelectedIndex = -1;
             CategoryComboBox.SelectedIndex = -1;
             CategoryComboBox.IsEnabled = false;
-            LoadDiagramData();
-            LoadInformationData();
-        }
-
-        private void PeriodComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            time = PeriodComboBox.SelectedIndex;
             LoadDiagramData();
             LoadInformationData();
         }
@@ -242,6 +257,9 @@ namespace finalExam_diplom_.controls
                 { "<COUNTNEW>", CountNewRequests.Text },
                 { "<COUNTWORK>", CountWorkRequests.Text },
                 { "<COUNTUK>", CountUkRequests.Text },
+                { "<COUNTANSWER>", statistic.GetAnswerFromUK.ToString() },
+                { "<COUNTWORKTSS>", statistic.InWorkTss.ToString() },
+                { "<COUNTWORKUK>", statistic.InWorkUk.ToString() },
                 { "<COUNTFINISH>", CountFinishRequests.Text },
 
                 { "<FINISHPERCENT>", Math.Round(statistic.FinishedPercent).ToString() },
@@ -253,8 +271,9 @@ namespace finalExam_diplom_.controls
                 { "<COUNTMIDDLE>", statistic.MiddlePriority.ToString() },
                 { "<COUNTHIGH>", statistic.HighPriority.ToString() },
 
-                { "<TIME>", PeriodComboBox.Text },
+                { "<TIME>", GetPeriodText() },
                 { "<MIDDLEPERCENT>", statistic.Total > 0 ? Math.Round(statistic.MiddlePriority * 100.0 / statistic.Total).ToString() : "0" },
+                { "<HIGHPERCENT>", statistic.Total > 0 ? Math.Round(statistic.HighPriority * 100.0 / statistic.Total).ToString() : "0" },
                 { "<CURRENTDATE>", currentDate.ToString() }
             };
 
@@ -270,6 +289,37 @@ namespace finalExam_diplom_.controls
             {
                 MessageBox.Show("Не удалось сохранить отчёт");
             }
+        }
+
+        private void DatePicker_SelectedDateChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_isResetDates)
+                return;
+
+            if (DateFromPicker.SelectedDate.HasValue && DateToPicker.SelectedDate.HasValue && DateFromPicker.SelectedDate.Value.Date > DateToPicker.SelectedDate.Value.Date)
+            {
+                MessageBox.Show("Дата начала не может быть позже даты окончания.");
+                return;
+            }
+
+            _dateFrom = DateFromPicker.SelectedDate?.Date;
+            _dateTo = DateToPicker.SelectedDate?.Date;
+
+            LoadDiagramData();
+            LoadInformationData();
+        }
+
+        private void ClearData_Click(object sender, RoutedEventArgs e)
+        {
+            _isResetDates = true;
+            DateFromPicker.SelectedDate = null;
+            DateToPicker.SelectedDate = null;
+            _dateFrom = null;
+            _dateTo = null;
+            _isResetDates = false;
+
+            LoadDiagramData();
+            LoadInformationData();
         }
     }
 }

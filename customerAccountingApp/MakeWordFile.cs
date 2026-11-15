@@ -135,26 +135,30 @@ namespace finalExam_diplom_
             Dictionary<string, string> items)
         {
             int newCount = int.Parse(items["<COUNTNEW>"]);
-            int workCount = int.Parse(items["<COUNTWORK>"]);
+            int sentUkCount = int.Parse(items["<COUNTUK>"]);
+            int answerCount = int.Parse(items["<COUNTANSWER>"]);
+            int workTssCount = int.Parse(items["<COUNTWORKTSS>"]);
+            int workUkCount = int.Parse(items["<COUNTWORKUK>"]);
             int finishCount = int.Parse(items["<COUNTFINISH>"]);
-            int ukCount = int.Parse(items["<COUNTUK>"]);
-
-            int workOnlyCount = Math.Max(0, workCount - ukCount);
 
             int[] counts =
             {
                     newCount,
-                    workOnlyCount,
-                    finishCount,
-                    ukCount
+                    sentUkCount,
+                    answerCount,
+                    workTssCount,
+                    workUkCount,
+                    finishCount
                     };
 
             string[] labels =
             {
-                    $"Новая - {newCount}",
-                    $"В работе - {workOnlyCount}",
-                    $"Завершено - {finishCount}",
-                    $"Передано - {ukCount}"
+                    $"Новые - {newCount}",
+                    $"Направлено в УК - {sentUkCount}",
+                    $"Получен ответ от УК - {answerCount}",
+                    $"В работе ТСС - {workTssCount}",
+                    $"В работе УК - {workUkCount}",
+                    $"Выполнено - {finishCount}"
                     };
 
             EmbeddedPackagePart excelFile = chartPart.EmbeddedPackagePart;
@@ -176,7 +180,7 @@ namespace finalExam_diplom_
                     SheetData sheetData =
                         ExcelSheet.Worksheet.GetFirstChild<SheetData>();
 
-                    string[] cellNames = { "B2", "B3", "B4", "B5" };
+                    string[] cellNames = { "B2", "B3", "B4", "B5", "B6", "B7" };
 
                     for (int i = 0; i < cellNames.Length; i++)
                     {
@@ -195,7 +199,7 @@ namespace finalExam_diplom_
 
                     UpdateCategoryCells(
                         sheetData,
-                        new[] { "A2", "A3", "A4", "A5" },
+                        new[] { "A2", "A3", "A4", "A5", "A6", "A7" },
                         labels
                     );
 

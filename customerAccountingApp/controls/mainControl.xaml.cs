@@ -3,6 +3,7 @@ using finalExam_diplom_.classes.databaseTables;
 using finalExam_diplom_.forms;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Threading;
 
 namespace finalExam_diplom_.controls
@@ -17,6 +18,8 @@ namespace finalExam_diplom_.controls
         public MainControl(Action? hideObjects)
         {
             InitializeComponent();
+            Work_comment.Binding = new Binding(nameof(ClientsRequestTable.CompletionComment));
+            Work_comment.Header = "Комментарий по работам";
             _HideObjects = hideObjects;
 
             timer = new DispatcherTimer();
@@ -24,6 +27,7 @@ namespace finalExam_diplom_.controls
             timer.Interval = new TimeSpan(0, 0, 30);
             timer.Start();
         }
+
 
         private void Timer_Tick(object? sender, EventArgs e)
         {
@@ -49,14 +53,15 @@ namespace finalExam_diplom_.controls
         private void UpdateVisible()
         {
             int? status_id = mainComboBox.SelectedValue as int?;
+            bool showUkResponse = status_id == 3 || status_id == 4 || status_id == 5 || status_id == 6;
 
             Status.Visibility = status_id == 0 ? Visibility.Visible : Visibility.Collapsed;
 
-            Organization_Comment.Visibility = status_id == 3 ? Visibility.Visible : Visibility.Collapsed;
-            Uk_decision_text.Visibility = status_id == 3 ? Visibility.Visible : Visibility.Collapsed;
+            Organization_Comment.Visibility = showUkResponse ? Visibility.Visible : Visibility.Collapsed;
+            Uk_decision_text.Visibility = showUkResponse ? Visibility.Visible : Visibility.Collapsed;
 
-            Closed_time.Visibility = status_id == 5 ? Visibility.Visible : Visibility.Collapsed;
-            Work_comment.Visibility = status_id == 5 || status_id == 4 || status_id == 3 ? Visibility.Visible : Visibility.Collapsed;
+            Closed_time.Visibility = status_id == 6 ? Visibility.Visible : Visibility.Collapsed;
+            Work_comment.Visibility = status_id == 6 ? Visibility.Visible : Visibility.Collapsed;
         }
 
 

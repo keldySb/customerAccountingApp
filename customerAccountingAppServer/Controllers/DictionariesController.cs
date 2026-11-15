@@ -29,8 +29,10 @@ namespace customerAccountingAppServer.Controllers
 
                 if (changeStatus)
                 {
-                    sql += " WHERE name IN ('Направлено в УК', 'Выполнено', 'В работе')";
+                    sql += " WHERE name IN ('Направлено в УК', 'Выполнено', 'В работе ТСС', 'В работе УК')";
                 }
+
+                sql += " ORDER BY id";
 
                 await using(NpgsqlCommand command = new NpgsqlCommand(sql, con))
                 {

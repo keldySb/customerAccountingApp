@@ -167,12 +167,25 @@
                             </Style>
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
+                    <DataGridTextColumn x:Name="Uk_work_comment" Header="Комментарий по работам УК" Binding="{Binding Uk_work_comment}" Width="200" Visibility="Collapsed">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="TextWrapping" Value="Wrap" />
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
                     <DataGridTextColumn x:Name="Uk_decision_text" Header="На чьей стороне проблема" Binding="{Binding Uk_decision_text}" Width="auto" Visibility="Collapsed"/>
                     <DataGridTextColumn x:Name="Created_time" Header="Дата создания" Binding="{Binding Created_time, StringFormat={}{0:dd.MM.yyyy HH:mm:ss}}" Width="auto"/>
                     <DataGridTextColumn x:Name="Start_time" Header="Дата начала работы" Binding="{Binding Start_time, StringFormat={}{0:dd.MM.yyyy HH:mm:ss}}" Width="140" Visibility="Collapsed"/>
                     <DataGridTextColumn x:Name="Planned_time" Header="Срок выполнения" Binding="{Binding Planned_time, StringFormat={}{0:dd.MM.yyyy HH:mm:ss}}" Width="140" Visibility="Collapsed"/>
                     <DataGridTextColumn x:Name="Closed_time" Header="Дата закрытия заявки" Binding="{Binding Closed_time, StringFormat={}{0:dd.MM.yyyy HH:mm:ss}}" Width="140" Visibility="Collapsed"/>
-                    <DataGridTextColumn x:Name="Work_comment" Header="Комментарий по работам" Binding="{Binding Work_comment}" Width="140" Visibility="Collapsed"/>
+                    <DataGridTextColumn x:Name="Work_comment" Header="Комментарий по работам ТСС" Binding="{Binding Work_comment}" Width="140" Visibility="Collapsed">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="TextWrapping" Value="Wrap" />
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
                     <DataGridTemplateColumn Width="100">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>

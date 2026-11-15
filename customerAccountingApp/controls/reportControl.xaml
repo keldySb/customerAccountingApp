@@ -60,7 +60,7 @@
                 </Setter>
             </Style.Setters>
         </Style>
-            
+
         <Style TargetType="ComboBox">
             <Style.Setters>
                 <Setter Property="Margin" Value="15,0,15,0"/>
@@ -81,12 +81,29 @@
                 <Setter Property="HorizontalAlignment" Value="Left"/>
             </Style.Setters>
         </Style>
+
+        <Style TargetType="DatePicker">
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="MinHeight" Value="36"/>
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+
+            <Style.Resources>
+                <Style TargetType="{x:Type DatePickerTextBox}">
+                    <Setter Property="FontSize" Value="18"/>
+                    <Setter Property="TextAlignment" Value="Center"/>
+                    <Setter Property="VerticalContentAlignment" Value="Center"/>
+                    <Setter Property="Padding" Value="0"/>
+                </Style>
+            </Style.Resources>
+        </Style>
     </UserControl.Resources>
 
     <Grid Background="#E3E8ED">
         <Grid.RowDefinitions>
             <RowDefinition Height="150"/>
-            <RowDefinition Height="100"/>
+            <RowDefinition Height="80"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
@@ -101,15 +118,34 @@
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
-                <StackPanel Grid.Column="0" Orientation="Vertical" VerticalAlignment="Center">
-                    <Label x:Name="PeriodLabel" Content="Период"/>
-                    <ComboBox x:Name="PeriodComboBox" SelectionChanged="PeriodComboBox_SelectionChanged">
-                        <ComboBoxItem Content="За все время"/>
-                        <ComboBoxItem Content="За месяц"/>
-                        <ComboBoxItem Content="За неделю"/>
-                        <ComboBoxItem Content="За 24 часа"/>
-                    </ComboBox>
+
+                <Grid Grid.Row="0" Margin="15,0,15,0" VerticalAlignment="Bottom">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                        <Label Content="Дата с: " Grid.Column="0"/>
+                        <DatePicker x:Name="DateFromPicker" Grid.Column="1" SelectedDateFormat="Short"  HorizontalAlignment="Stretch" SelectedDateChanged="DatePicker_SelectedDateChanged"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1">
+                        <Label Content="Дата по: "/>
+                        <DatePicker x:Name="DateToPicker" Grid.Column="3" SelectedDateFormat="Short" HorizontalAlignment="Stretch" SelectedDateChanged="DatePicker_SelectedDateChanged"/>
+                    </StackPanel>
+
+                </Grid>
+
+                <StackPanel Orientation="Horizontal" Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="15">
+                    <Button x:Name="ClearData" Margin="0,0,15,0" Click="ClearData_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <Image Source="/Resources/clear date.png" Width="20" Height="20"  Margin="0,0,15,0"/>
+
+                            <TextBlock Text="Сбросить дату" Foreground="#25272B" FontSize="16" Margin="0"/>
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
+
                 <StackPanel Grid.Column="1" Orientation="Vertical" VerticalAlignment="Center" >
                     <Label x:Name="ReasonLabel" Content="Причина обращения"/>
                     <ComboBox x:Name="ReasonComboBox" SelectionChanged="ReasonComboBox_SelectionChanged"/>
@@ -124,7 +160,7 @@
                         <StackPanel Orientation="Horizontal">
                             <Image Source="/Resources/printer.png" Width="20" Height="20"  Margin="0,0,15,0"/>
 
-                            <TextBlock Text="Распечатать" Foreground="#25272B" FontSize="16" Margin="0"/>
+                            <TextBlock Text="Создать документ" Foreground="#25272B" FontSize="16" Margin="0"/>
                         </StackPanel>
                     </Button>
 

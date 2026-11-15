@@ -37,22 +37,30 @@ namespace finalExam_diplom_.controls
                 statusComboBox.IsEnabled = true;
                 plannedTimeDatePicker.IsEnabled = true;
             }
+            bool showDispatcher = statusId == 2 || statusId == 3 || statusId == 4 || statusId == 5 || statusId == 6;
+            bool showOrganization = statusId == 3 || (statusId == 4 && organizationDescriptionTextBox.Text != null) || statusId == 5 || statusId == 6;
+            bool showClosedTimeAndComment = statusId == 6;
+            bool showTccWorkComment = _clientData.Uk_decision == 2 && (statusId == 4 || statusId == 6) && !string.IsNullOrWhiteSpace(_clientData.Work_comment); 
+            bool showUkWorkComment = _clientData.Uk_decision == 1 && statusId >= 3 && statusId <= 6 && !string.IsNullOrWhiteSpace(_clientData.Uk_work_comment);
 
-            bool showDispatcher = statusId == 2 || statusId == 3 || statusId == 4 || statusId == 5;
             dispatcherLabel.Visibility = showDispatcher ? Visibility.Visible : Visibility.Collapsed;
             dispatcherComboBox.Visibility = showDispatcher ? Visibility.Visible : Visibility.Collapsed;
             dispatcherDescriptionTextBox.IsEnabled = statusId == 1 || statusId == 3;
 
-            bool showOrganization = statusId == 3;
             organizationDescriptionLabel.Visibility = showOrganization ? Visibility.Visible : Visibility.Collapsed;
             organizationDescriptionTextBox.Visibility = showOrganization ? Visibility.Visible : Visibility.Collapsed;
             decisionLabel.Visibility = showOrganization ? Visibility.Visible : Visibility.Collapsed;
             decisionTextBox.Visibility = showOrganization ? Visibility.Visible : Visibility.Collapsed;
 
 
-            bool showClosedTime = statusId == 5;
-            closedTimeLabel.Visibility = showClosedTime ? Visibility.Visible : Visibility.Collapsed;
-            closedTimeDatePicker.Visibility = showClosedTime ? Visibility.Visible : Visibility.Collapsed;
+            closedTimeLabel.Visibility = showClosedTimeAndComment ? Visibility.Visible : Visibility.Collapsed;
+            closedTimeDatePicker.Visibility = showClosedTimeAndComment ? Visibility.Visible : Visibility.Collapsed;
+
+            workCommentLabel.Visibility = showTccWorkComment ? Visibility.Visible : Visibility.Collapsed;
+            workCommentTextBox.Visibility = showTccWorkComment ? Visibility.Visible : Visibility.Collapsed;
+
+            ukWorkCommentLabel.Visibility = showUkWorkComment ? Visibility.Visible : Visibility.Collapsed;
+            ukWorkCommentTextBox.Visibility = showUkWorkComment ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private async Task LoadClienteData()
@@ -63,7 +71,17 @@ namespace finalExam_diplom_.controls
             priorityComboBox.SelectedValuePath = "Id";
             priorityComboBox.DisplayMemberPath = "Name";
 
-            statusComboBox.ItemsSource = await dictionary.GetStatusAsync(true);
+            List<DictionaryItems> statuses = await dictionary.GetStatusAsync(true);
+
+            if (_clientData.Status_id == 3)
+            {
+                int targetStatusId = _clientData.Uk_decision == 1 ? 5 : _clientData.Uk_decision == 2 ? 4 : 0;
+
+                if (targetStatusId > 0)
+                    statuses = statuses.Where(status => status.Id == targetStatusId).ToList();
+            }
+
+            statusComboBox.ItemsSource = statuses;
             statusComboBox.SelectedValuePath = "Id";
             statusComboBox.DisplayMemberPath = "Name";
 
@@ -87,13 +105,25 @@ namespace finalExam_diplom_.controls
             durationTextBox.Text = _clientData.Regularity;
             clientTextBox.Text = _clientData.Fio;
             addressTextBox.Text = _clientData.Address;
+
             clientDescriptionTextBox.Text = _clientData.Client_description;
             dispatcherDescriptionTextBox.Text = _clientData.Dispatcher_description;
+
             createdTimeDatePicker.SelectedDate = _clientData.Created_time;
             plannedTimeDatePicker.SelectedDate = _clientData.Planned_time;
             closedTimeDatePicker.SelectedDate = _clientData.Closed_time;
 
-            statusComboBox.SelectedValue = _clientData.Status_id;
+            workCommentTextBox.Text = _clientData.Work_comment;
+            ukWorkCommentTextBox.Text = _clientData.Uk_work_comment;
+
+            if (_clientData.Status_id == 3 && statusComboBox.Items.Count > 0)
+            {
+                statusComboBox.SelectedIndex = 0;
+            }
+            else
+            {
+                statusComboBox.SelectedValue = _clientData.Status_id;
+            }
             priorityComboBox.SelectedValue = _clientData.Priority_id;
         }
 
@@ -137,7 +167,7 @@ namespace finalExam_diplom_.controls
                         MessageBox.Show("Не удалось сохранить изменения");
                     }
                 }
-                else { MessageBox.Show("Дата визита не может быть меньше текущей даты"); }
+                else { MessageBox.Show("Срок выполенения не может быть меньше текущей даты"); }
 
             } else { MessageBox.Show("Не все поля заполнены"); }
 

@@ -13,6 +13,8 @@
 
   <ItemGroup>
     <None Remove="Resources\chart-column.png" />
+    <None Remove="Resources\clear date.png" />
+    <None Remove="Resources\date-apply.png" />
     <None Remove="Resources\file-text.png" />
     <None Remove="Resources\log-in.png" />
     <None Remove="Resources\log-out.png" />
@@ -42,6 +44,8 @@
     <Resource Include="Resources\chart-column.png">
       <CopyToOutputDirectory></CopyToOutputDirectory>
     </Resource>
+    <Resource Include="Resources\clear date.png" />
+    <Resource Include="Resources\date-apply.png" />
     <Resource Include="Resources\file-text.png">
       <CopyToOutputDirectory></CopyToOutputDirectory>
     </Resource>

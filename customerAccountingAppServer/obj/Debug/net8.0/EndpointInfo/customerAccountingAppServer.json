@@ -74,11 +74,19 @@
         ],
         "parameters": [
           {
-            "name": "time",
+            "name": "dateFrom",
             "in": "query",
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "dateTo",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
             }
           },
           {
@@ -135,6 +143,22 @@
           "Diagram"
         ],
         "parameters": [
+          {
+            "name": "dateFrom",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "dateTo",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
           {
             "name": "reason",
             "in": "query",
@@ -556,6 +580,37 @@
         }
       }
     },
+    "/api/requests/uk-work-response": {
+      "post": {
+        "tags": [
+          "Requests"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UkWorkResponseDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UkWorkResponseDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UkWorkResponseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/requests/sendInfo/{addressId}": {
       "get": {
         "tags": [
@@ -721,6 +776,15 @@
           "work_comment": {
             "type": "string",
             "nullable": true
+          },
+          "uk_work_comment": {
+            "type": "string",
+            "nullable": true
+          },
+          "completionComment": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true
           }
         },
         "additionalProperties": false
@@ -856,6 +920,24 @@
             "format": "int32"
           },
           "comment": {
+            "type": "string",
+            "nullable": true
+          },
+          "ukWorkComment": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "UkWorkResponseDto": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "workComment": {
             "type": "string",
             "nullable": true
           }
