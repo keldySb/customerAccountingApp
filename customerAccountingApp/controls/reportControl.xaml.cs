@@ -93,8 +93,7 @@ namespace finalExam_diplom_.controls
                         item.Name == "Новая" ? SKColors.DarkGreen :
                         item.Name == "Направлено в УК" ? SKColors.Blue :
                         item.Name == "Получен ответ от УК" ? SKColors.Purple :
-                        item.Name == "В работе ТСС" ? SKColors.BlueViolet :
-                        item.Name == "В работе УК" ? SKColors.Orange :
+                        item.Name == "В работе" ? SKColors.Orange :
                         item.Name == "Выполнено" ? SKColors.YellowGreen :
                         SKColors.Gray),
                 }).ToArray();
@@ -145,11 +144,8 @@ namespace finalExam_diplom_.controls
                 if (table[i].Name == "Получен ответ от УК")
                     currentStatistic.GetAnswerFromUK = table[i].Count;
 
-                if (table[i].Name == "В работе ТСС")
-                    currentStatistic.InWorkTss = table[i].Count;
-
-                if (table[i].Name == "В работе УК")
-                    currentStatistic.InWorkUk = table[i].Count;
+                if (table[i].Name == "В работе")
+                    currentStatistic.InWork = table[i].Count;
 
                 if (table[i].Name == "Выполнено")
                     currentStatistic.Finished = table[i].Count;
@@ -157,7 +153,7 @@ namespace finalExam_diplom_.controls
 
             CountAllRequests.Text = currentStatistic.Total.ToString();
             CountNewRequests.Text = currentStatistic.New.ToString();
-            CountWorkRequests.Text = (currentStatistic.InWorkTss + currentStatistic.InWorkUk + currentStatistic.SentUK + currentStatistic.GetAnswerFromUK).ToString();
+            CountWorkRequests.Text = (currentStatistic.InWork + currentStatistic.SentUK + currentStatistic.GetAnswerFromUK).ToString();
             CountFinishRequests.Text = currentStatistic.Finished.ToString();
             CountUkRequests.Text = currentStatistic.SentUK.ToString(); 
 
@@ -181,7 +177,7 @@ namespace finalExam_diplom_.controls
                 currentStatistic.HighPriorityPercent = currentStatistic.HighPriority * 100.0 / currentStatistic.Total;
                 currentStatistic.UKPercent = currentStatistic.SentUK * 100.0 / currentStatistic.Total; ;
                 currentStatistic.NewPercent = currentStatistic.New * 100.0 / currentStatistic.Total;
-                currentStatistic.WorkPercent = (currentStatistic.InWorkTss + currentStatistic.InWorkUk + currentStatistic.SentUK + currentStatistic.GetAnswerFromUK) * 100.0 / currentStatistic.Total;
+                currentStatistic.WorkPercent = (currentStatistic.InWork + currentStatistic.SentUK + currentStatistic.GetAnswerFromUK) * 100.0 / currentStatistic.Total;
                 currentStatistic.FinishedPercent = currentStatistic.Finished * 100.0 / currentStatistic.Total;
             }
 
@@ -190,8 +186,7 @@ namespace finalExam_diplom_.controls
                 $"     Новые: {currentStatistic.New} \n" +
                 $"     Направлено в УК: {currentStatistic.SentUK} \n" +
                 $"     Получен ответ от УК: {currentStatistic.GetAnswerFromUK} \n" +
-                $"     В работе ТСС: {currentStatistic.InWorkTss} \n" +
-                $"     В работе УК: {currentStatistic.InWorkUk} \n" +
+                $"     В работе: {currentStatistic.InWork} \n" +
                 $"     Выполнено: {currentStatistic.Finished} \n\n" +
                 $"2. Распределение заявок по приоритетам:\n" +
                 $"     Высокий — {currentStatistic.HighPriority}\n" +
@@ -255,11 +250,9 @@ namespace finalExam_diplom_.controls
             Dictionary<string, string> items = new Dictionary<string, string>
             {
                 { "<COUNTNEW>", CountNewRequests.Text },
-                { "<COUNTWORK>", CountWorkRequests.Text },
                 { "<COUNTUK>", CountUkRequests.Text },
                 { "<COUNTANSWER>", statistic.GetAnswerFromUK.ToString() },
-                { "<COUNTWORKTSS>", statistic.InWorkTss.ToString() },
-                { "<COUNTWORKUK>", statistic.InWorkUk.ToString() },
+                { "<COUNTWORK>", statistic.InWork.ToString() },
                 { "<COUNTFINISH>", CountFinishRequests.Text },
 
                 { "<FINISHPERCENT>", Math.Round(statistic.FinishedPercent).ToString() },

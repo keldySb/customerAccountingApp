@@ -14,8 +14,7 @@ namespace finalExam_diplom_.classes
         public int New { get; set; }
         public int SentUK { get; set; }
         public int GetAnswerFromUK { get; set; }
-        public int InWorkTss { get; set; }
-        public int InWorkUk { get; set; }
+        public int InWork { get; set; }
         public int Finished { get; set; }
 
         // Приоритеты

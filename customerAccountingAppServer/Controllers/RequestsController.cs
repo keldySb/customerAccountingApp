@@ -2,6 +2,8 @@ using customerAccountingAppServer.Classes;
 using customerAccountingAppServer.Classes.databaseTables;
 using Microsoft.AspNetCore.Mvc;
 using Npgsql;
+using System.Data.Common;
+using System.Transactions;
 
 namespace customerAccountingAppServer.Controllers
 {
@@ -167,6 +169,8 @@ namespace customerAccountingAppServer.Controllers
             {
                 await con.OpenAsync();
 
+                await using NpgsqlTransaction transaction = await con.BeginTransactionAsync();
+
                 int currentStatusId;
                 int? currentUkDecision;
 
@@ -189,17 +193,44 @@ namespace customerAccountingAppServer.Controllers
                     }
                 }
 
-                if (currentStatusId == 3)
+                if (currentStatusId == 1 && ClientData.Status_id != 1 && ClientData.Status_id != 2)
                 {
-                    int expectedStatusId = currentUkDecision == 1 ? 5 : currentUkDecision == 2 ? 4 : 0;
-
-                    if (ClientData.Status_id != expectedStatusId)
+                    return BadRequest(new
                     {
-                        return BadRequest(new
-                        {
-                            message = "Для заявки с ответом УК доступен только перевод в статус «В работе УК» или «В работе ТСС»."
-                        });
-                    }
+                        message = "Из статуса «Новая» можно перевести только в «Направлено в УК»."
+                    });
+                }
+
+                if (currentStatusId == 3 && currentUkDecision != 1 && currentUkDecision != 2)
+                {
+                    return BadRequest(new
+                    {
+                        message = "Для заявки с ответом УК не указана ответственная сторона."
+                    });
+                }
+
+                if (currentStatusId == 3 && ClientData.Status_id != 4)
+                {
+                    return BadRequest(new
+                    {
+                        message = "Из статуса «Получен ответ от УК» можно перевести только в «В работе»."
+                    });
+                }
+
+                if (currentStatusId == 4 && ClientData.Status_id != 4)
+                {
+                    return BadRequest(new
+                    {
+                        message = "Статус «В работе» изменяется автоматически после ответа по работам."
+                    });
+                }
+
+                if (currentStatusId == 5 && ClientData.Status_id != 5)
+                {
+                    return BadRequest(new
+                    {
+                        message = "Выполненную заявку нельзя перевести в другой статус."
+                    });
                 }
 
                 string request = "UPDATE clients_requests SET " +
@@ -208,13 +239,13 @@ namespace customerAccountingAppServer.Controllers
                                  "dispatcher_id = @dispatcher_id, " +
                                  "organization_id = @organization_id, " +
                                  "start_time = CASE " +
-                                    "WHEN @status_id IN(4, 5, 6) " +
+                                    "WHEN @status_id IN(4, 5) " +
                                     "THEN COALESCE(start_time, CURRENT_TIMESTAMP) " +
                                     "ELSE start_time " +
                                     "END, " +
 
                                 "closed_time = CASE " +
-                                   "WHEN @status_id = 6 " +
+                                   "WHEN @status_id = 5 " +
                                    "THEN COALESCE(closed_time, CURRENT_TIMESTAMP) " +
                                    "ELSE closed_time " +
                                    "END, " +
@@ -224,7 +255,7 @@ namespace customerAccountingAppServer.Controllers
                                  "uk_work_comment = COALESCE(@uk_work_comment, uk_work_comment) " +
                                  "WHERE id = @id";
 
-                await using (NpgsqlCommand command = new NpgsqlCommand(request, con))
+                await using (NpgsqlCommand command = new NpgsqlCommand(request, con, transaction))
                 {
                     command.Parameters.AddWithValue("@id", ClientData.Id);
                     command.Parameters.AddWithValue("@status_id", ClientData.Status_id ?? 0);
@@ -241,6 +272,11 @@ namespace customerAccountingAppServer.Controllers
                     if (isRequestExists == 0)
                         return NotFound();
 
+                    if (ClientData.Status_id.HasValue && currentStatusId != ClientData.Status_id.Value)
+                        await AddRequestCommentAsync(con, transaction, ClientData.Id, "SYSTEM", "status", "Статус изменён", currentStatusId,ClientData.Status_id);
+
+                    await transaction.CommitAsync();
+
                     if (ClientData.Status_id == 2)
                     {
                         await _ukSiteClient.SendRequestAsync(ClientData.Id);
@@ -251,59 +287,138 @@ namespace customerAccountingAppServer.Controllers
             }
         }
 
+        private async Task AddRequestCommentAsync(NpgsqlConnection con, NpgsqlTransaction transaction, int requestId, string authorSide, string commentType, string comment, int? statusBefore, int? statusAfter)
+        {
+            string sql = "INSERT INTO request_comments (request_id, author_side, comment_type, comment, status_before, status_after) " +
+             "VALUES (@request_id, @author_side, @comment_type, @comment, @status_before, @status_after)";
+
+            await using NpgsqlCommand command = new NpgsqlCommand(sql, con, transaction);
+
+            command.Parameters.AddWithValue("@request_id", requestId);
+            command.Parameters.AddWithValue("@author_side", authorSide);
+            command.Parameters.AddWithValue("@comment_type", commentType);
+            command.Parameters.AddWithValue("@comment", comment);
+            command.Parameters.AddWithValue("@status_before", (object?)statusBefore ?? DBNull.Value);
+            command.Parameters.AddWithValue("@status_after", (object?)statusAfter ?? DBNull.Value);
+
+            await command.ExecuteNonQueryAsync();
+        }
+
+
+        [HttpGet("{id:int}/comments")]
+        public async Task<ActionResult<List<RequestCommentDto>>> GetRequestComments(int id)
+        {
+            List<RequestCommentDto> comments = new List<RequestCommentDto>();
+
+            await using NpgsqlConnection con = _connection.getConnection();
+            await con.OpenAsync();
+
+            string sql = "SELECT rc.id, rc.request_id, rc.author_side, rc.comment_type, " +
+            "rc.comment, rc.created_at, rc.status_before, rc.status_after, sb.name AS status_before_name, sa.name AS status_after_name " +
+            "FROM request_comments rc " +
+            "LEFT JOIN statuses sb ON sb.id = rc.status_before " +
+            "LEFT JOIN statuses sa ON sa.id = rc.status_after " +
+            "WHERE rc.request_id = @request_id " +
+            "ORDER BY rc.created_at";
+
+            await using NpgsqlCommand command = new NpgsqlCommand(sql, con);
+            command.Parameters.AddWithValue("@request_id", id);
+
+            await using NpgsqlDataReader reader = await command.ExecuteReaderAsync();
+
+            while (await reader.ReadAsync())
+            {
+                comments.Add(new RequestCommentDto
+                {
+                    Id = reader.GetInt32(0),
+                    RequestId = reader.GetInt32(1),
+                    AuthorSide = reader.GetString(2),
+                    CommentType = reader.GetString(3),
+                    Comment = reader.GetString(4),
+                    CreatedAt = reader.GetDateTime(5),
+                    StatusBefore = reader.IsDBNull(6) ? null : reader.GetInt32(6),
+                    StatusAfter = reader.IsDBNull(7) ? null : reader.GetInt32(7),
+                    StatusBeforeName = reader.IsDBNull(8) ? null : reader.GetString(8),
+                    StatusAfterName = reader.IsDBNull(9) ? null : reader.GetString(9)
+                });
+            }
+
+            return Ok(comments);
+        }
+
         [HttpPost("uk-response")]
         public async Task<ActionResult> ReceiveUkResponse([FromBody] UkResponseDto data)
         {
-            if (data == null ||
-                data.RequestId <= 0 ||
-                data.UkDecision is not (1 or 2) ||
-                string.IsNullOrWhiteSpace(data.Comment))
+            if (data == null || data.RequestId <= 0 || data.UkDecision is not (1 or 2) || string.IsNullOrWhiteSpace(data.Comment))
             {
                 return BadRequest(new
                 {
                     message = "Некорректный ответ УК."
                 });
             }
-
             string comment = data.Comment.Trim();
 
             await using (NpgsqlConnection con = _connection.getConnection())
             {
                 await con.OpenAsync();
 
-                string sql =
-                    "UPDATE clients_requests " +
-                    "SET uk_decision = @uk_decision, " +
-                    "organization_comment = @comment, " +
-                    "uk_work_comment = @uk_work_comment, " +
-                    "status_id = 3 " +
-                    "WHERE id = @id";
-
-                await using (NpgsqlCommand command = new NpgsqlCommand(sql, con))
+                await using var transaction = await con.BeginTransactionAsync();
+                try
                 {
-                    command.Parameters.AddWithValue("@id", data.RequestId);
-                    command.Parameters.AddWithValue("@uk_decision", data.UkDecision);
-                    command.Parameters.AddWithValue("@comment", comment);
-                    command.Parameters.AddWithValue("@uk_work_comment", (object?)data.UkWorkComment ?? DBNull.Value);
+                    int currentStatusId;
+                    string statusSql =
+                        "SELECT status_id FROM clients_requests WHERE id = @id";
 
-                    int affected = await command.ExecuteNonQueryAsync();
-
-                    if (affected == 0)
+                    await using (NpgsqlCommand statusCommand = new NpgsqlCommand(statusSql, con, transaction))
                     {
-                        return NotFound();
+                        statusCommand.Parameters.AddWithValue("@id", data.RequestId);
+
+                        object? result = await statusCommand.ExecuteScalarAsync();
+
+                        if (result == null || result == DBNull.Value)
+                            return NotFound();
+
+                        currentStatusId = Convert.ToInt32(result);
                     }
+
+                    string sql =
+                        "UPDATE clients_requests " +
+                        "SET uk_decision = @uk_decision, " +
+                        "organization_comment = @comment, " +
+                        "status_id = 3 " +
+                        "WHERE id = @id";
+
+                    await using (NpgsqlCommand command = new NpgsqlCommand(sql, con, transaction))
+                    {
+                        command.Parameters.AddWithValue("@id", data.RequestId);
+                        command.Parameters.AddWithValue("@uk_decision", data.UkDecision);
+                        command.Parameters.AddWithValue("@comment", comment);
+
+                        int affected = await command.ExecuteNonQueryAsync();
+
+                        if (affected == 0)
+                        {
+                            return NotFound();
+                        }
+                    }
+                    await AddRequestCommentAsync(con, transaction,data.RequestId, "UK", "response", comment, currentStatusId, 3);
+                    await transaction.CommitAsync();
                 }
+                catch
+                {
+                    await transaction.RollbackAsync();
+                    throw;
+                }
+
+                return Ok();
             }
 
-            return Ok();
         }
 
         [HttpPost("uk-work-response")]
         public async Task<ActionResult> ReceiveUkWorkResponse([FromBody] UkWorkResponseDto data)
         {
-            if (data == null ||
-                data.RequestId <= 0 ||
-                string.IsNullOrWhiteSpace(data.WorkComment))
+            if (data == null || data.RequestId <= 0 || string.IsNullOrWhiteSpace(data.WorkComment))
             {
                 return BadRequest(new
                 {
@@ -317,22 +432,39 @@ namespace customerAccountingAppServer.Controllers
             {
                 await con.OpenAsync();
 
-                string sql =
-                    "UPDATE clients_requests " +
-                    "SET uk_work_comment = @work_comment " +
-                    "WHERE id = @id";
-
-                await using (NpgsqlCommand command = new NpgsqlCommand(sql, con))
+                await using var transaction = await con.BeginTransactionAsync();
+                try
                 {
-                    command.Parameters.AddWithValue("@id", data.RequestId);
-                    command.Parameters.AddWithValue("@work_comment", workComment);
+                    string sql =
+                    "UPDATE clients_requests " +
+                    "SET status_id = @status_id, uk_decision = COALESCE(@uk_decision, uk_decision), uk_work_comment = @work_comment, " +
+                    "closed_time = CASE WHEN @status_id = 5 THEN COALESCE(closed_time, CURRENT_TIMESTAMP) ELSE closed_time END " +
+                    "WHERE id = @id AND status_id = 4 AND uk_decision = 1";
+                    int newStatusId = data.UkDecision == 2 ? 4 : 5;
+                    string commentType = data.UkDecision == 2 ? "rework" : "work";
 
-                    int affected = await command.ExecuteNonQueryAsync();
-
-                    if (affected == 0)
+                    await using (NpgsqlCommand command = new NpgsqlCommand(sql, con, transaction))
                     {
-                        return NotFound();
+                        command.Parameters.AddWithValue("@id", data.RequestId);
+                        command.Parameters.AddWithValue("@status_id", newStatusId);
+                        command.Parameters.AddWithValue("@uk_decision", (object?)data.UkDecision ?? DBNull.Value);
+                        command.Parameters.AddWithValue("@work_comment", workComment);
+
+                        int affected = await command.ExecuteNonQueryAsync();
+
+                        if (affected == 0)
+                        {
+                            return NotFound();
+                        }
                     }
+                    await AddRequestCommentAsync(con, transaction,data.RequestId, "UK", commentType, workComment, 4, newStatusId);
+                    await transaction.CommitAsync();
+                }
+                catch
+                {
+
+                    await transaction.RollbackAsync();
+                    throw;
                 }
             }
 
@@ -356,7 +488,9 @@ namespace customerAccountingAppServer.Controllers
                              "ct.name AS category, " +
                              "cr.created_time, " +
                              "cr.planned_completion_time, " +
-                             "cr.work_comment " +
+                             "cr.work_comment, " +
+                             "cr.uk_work_comment, " +
+                             "cr.uk_decision " +
                              "FROM clients_requests cr " +
                              "JOIN apartments ap ON ap.id = cr.apartment_id " +
                              "LEFT JOIN statuses s ON s.id = cr.status_id " +
@@ -380,7 +514,9 @@ namespace customerAccountingAppServer.Controllers
                                 category = reader.IsDBNull(3) ? null : reader[3].ToString(),
                                 created_time = reader.IsDBNull(4) ? (DateTime?)null : reader.GetDateTime(4),
                                 planned_completion_time = reader.IsDBNull(5) ? (DateTime?)null : reader.GetDateTime(5),
-                                work_comment = reader.IsDBNull(6) ? null : reader[6].ToString()
+                                work_comment = reader.IsDBNull(6) ? null : reader[6].ToString(),
+                                uk_work_comment = reader.IsDBNull(7) ? null : reader[7].ToString(),
+                                uk_decision = reader.IsDBNull(8) ? (int?)null : reader.GetInt32(8)
                             });
                         }
                     }
@@ -715,6 +851,7 @@ namespace customerAccountingAppServer.Controllers
                             command.Parameters.AddWithValue("@notification_type", notificationType);
 
                             requestId = Convert.ToInt32(await command.ExecuteScalarAsync());
+                            await AddRequestCommentAsync(con, transaction, requestId, "SYSTEM", "status", "Статус: Новая", null, 1);
                         }
 
                         await transaction.CommitAsync();

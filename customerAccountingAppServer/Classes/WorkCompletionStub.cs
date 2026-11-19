@@ -22,17 +22,49 @@ namespace customerAccountingAppServer.Classes
                     await using NpgsqlConnection con = _connection.getConnection();
                     await con.OpenAsync();
 
-                    string sql = "UPDATE clients_requests " +
-                                "SET status_id = 6, " +
-                                    "closed_time = CURRENT_TIMESTAMP, " +
-                                    "work_comment = 'Работы выполнены' " +
-                                    "WHERE status_id = 4 " +
-                                    "AND uk_decision = 2 " +
-                                    "AND work_comment IS NULL";
+                    await using var transaction = await con.BeginTransactionAsync();
 
-                    await using NpgsqlCommand command = new NpgsqlCommand(sql, con);
+                    string updateSql = """
+                        UPDATE clients_requests
+                        SET status_id = 5,
+                            work_comment = 'Работы выполнены',
+                            closed_time = COALESCE(closed_time, CURRENT_TIMESTAMP)
+                        WHERE status_id = 4
+                          AND uk_decision = 2
+                          AND COALESCE(work_comment, '') = ''
+                        RETURNING id
+                        """;
 
-                    await command.ExecuteNonQueryAsync();
+                    List<int> requestIds = new List<int>();
+
+                    await using (NpgsqlCommand updateCommand = new NpgsqlCommand(updateSql, con, transaction))
+                    await using (NpgsqlDataReader reader = await updateCommand.ExecuteReaderAsync())
+                    {
+                        while (await reader.ReadAsync())
+                        {
+                            requestIds.Add(reader.GetInt32(0));
+                        }
+                    }
+
+                    foreach (int requestId in requestIds)
+                    {
+                        string commentSql = """
+                            INSERT INTO request_comments
+                                (request_id, author_side, comment_type, comment,
+                                 status_before, status_after)
+                            VALUES
+                                (@request_id, 'TSS', 'work', 'Работы выполнены', 4, 5)
+                            """;
+
+                        await using NpgsqlCommand commentCommand =
+                            new NpgsqlCommand(commentSql, con, transaction);
+
+                        commentCommand.Parameters.AddWithValue("@request_id", requestId);
+
+                        await commentCommand.ExecuteNonQueryAsync();
+                    }
+
+                    await transaction.CommitAsync();
                 }
                 catch (OperationCanceledException)
                 {

@@ -137,8 +137,7 @@ namespace finalExam_diplom_
             int newCount = int.Parse(items["<COUNTNEW>"]);
             int sentUkCount = int.Parse(items["<COUNTUK>"]);
             int answerCount = int.Parse(items["<COUNTANSWER>"]);
-            int workTssCount = int.Parse(items["<COUNTWORKTSS>"]);
-            int workUkCount = int.Parse(items["<COUNTWORKUK>"]);
+            int workCount = int.Parse(items["<COUNTWORK>"]);
             int finishCount = int.Parse(items["<COUNTFINISH>"]);
 
             int[] counts =
@@ -146,8 +145,7 @@ namespace finalExam_diplom_
                     newCount,
                     sentUkCount,
                     answerCount,
-                    workTssCount,
-                    workUkCount,
+                    workCount,
                     finishCount
                     };
 
@@ -156,8 +154,7 @@ namespace finalExam_diplom_
                     $"Новые - {newCount}",
                     $"Направлено в УК - {sentUkCount}",
                     $"Получен ответ от УК - {answerCount}",
-                    $"В работе ТСС - {workTssCount}",
-                    $"В работе УК - {workUkCount}",
+                    $"В работе - {workCount}",
                     $"Выполнено - {finishCount}"
                     };
 
@@ -180,7 +177,7 @@ namespace finalExam_diplom_
                     SheetData sheetData =
                         ExcelSheet.Worksheet.GetFirstChild<SheetData>();
 
-                    string[] cellNames = { "B2", "B3", "B4", "B5", "B6", "B7" };
+                    string[] cellNames = { "B2", "B3", "B4", "B5", "B6"};
 
                     for (int i = 0; i < cellNames.Length; i++)
                     {
@@ -199,7 +196,7 @@ namespace finalExam_diplom_
 
                     UpdateCategoryCells(
                         sheetData,
-                        new[] { "A2", "A3", "A4", "A5", "A6", "A7" },
+                        new[] { "A2", "A3", "A4", "A5", "A6" },
                         labels
                     );
 

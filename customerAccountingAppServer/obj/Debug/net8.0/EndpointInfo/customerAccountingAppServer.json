@@ -549,6 +549,55 @@
         }
       }
     },
+    "/api/requests/{id}/comments": {
+      "get": {
+        "tags": [
+          "Requests"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RequestCommentDto"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RequestCommentDto"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RequestCommentDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/requests/uk-response": {
       "post": {
         "tags": [
@@ -908,6 +957,54 @@
         },
         "additionalProperties": false
       },
+      "RequestCommentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "requestId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "authorSide": {
+            "type": "string",
+            "nullable": true
+          },
+          "commentType": {
+            "type": "string",
+            "nullable": true
+          },
+          "comment": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "statusBefore": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "statusAfter": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "statusBeforeName": {
+            "type": "string",
+            "nullable": true
+          },
+          "statusAfterName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "UkResponseDto": {
         "type": "object",
         "properties": {
@@ -939,6 +1036,11 @@
           },
           "workComment": {
             "type": "string",
+            "nullable": true
+          },
+          "ukDecision": {
+            "type": "integer",
+            "format": "int32",
             "nullable": true
           }
         },

@@ -53,15 +53,18 @@ namespace finalExam_diplom_.controls
         private void UpdateVisible()
         {
             int? status_id = mainComboBox.SelectedValue as int?;
-            bool showUkResponse = status_id == 3 || status_id == 4 || status_id == 5 || status_id == 6;
+            bool showUkResponse = status_id == 3 || status_id == 4 || status_id == 5;
 
             Status.Visibility = status_id == 0 ? Visibility.Visible : Visibility.Collapsed;
 
             Organization_Comment.Visibility = showUkResponse ? Visibility.Visible : Visibility.Collapsed;
             Uk_decision_text.Visibility = showUkResponse ? Visibility.Visible : Visibility.Collapsed;
 
-            Closed_time.Visibility = status_id == 6 ? Visibility.Visible : Visibility.Collapsed;
-            Work_comment.Visibility = status_id == 6 ? Visibility.Visible : Visibility.Collapsed;
+            Start_time.Visibility = status_id == 4 || status_id == 5? Visibility.Visible : Visibility.Collapsed;
+
+            Closed_time.Visibility = status_id == 5 ? Visibility.Visible : Visibility.Collapsed;
+
+            Work_comment.Visibility = status_id == 5 ? Visibility.Visible : Visibility.Collapsed;
         }
 
 
@@ -98,13 +101,12 @@ namespace finalExam_diplom_.controls
             if (clientData == null)
                 return;
 
-            clientsChangeDataControl control = new clientsChangeDataControl(clientData);
-            addAndChangeForm form = new addAndChangeForm(control);
-            control.CloseUC += ShowDataGridnformations;
-            if (_HideObjects != null)
-                control.CloseUC += _HideObjects;
-            control.CloseUC += RequesInfo;
+            addAndChangeForm form = new addAndChangeForm(clientData);
             form.ShowDialog();
+
+            ShowDataGridnformations();
+            _HideObjects?.Invoke();
+            RequesInfo?.Invoke();
         }
     }
 }

@@ -29,7 +29,7 @@ namespace customerAccountingAppServer.Controllers
 
                 if (changeStatus)
                 {
-                    sql += " WHERE name IN ('Направлено в УК', 'Выполнено', 'В работе ТСС', 'В работе УК')";
+                    sql += " WHERE name IN ('Направлено в УК', 'Выполнено')"; 
                 }
 
                 sql += " ORDER BY id";

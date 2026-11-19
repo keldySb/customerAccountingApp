@@ -53,5 +53,7 @@
         public string? Uk_work_comment { get; set; }
 
         public string? CompletionComment => Uk_decision == 1 ? Uk_work_comment : Work_comment;
+
+
     }
 }

@@ -125,8 +125,14 @@
         <Border Grid.Row="1" Grid.ColumnSpan="4">
             <DataGrid x:Name="mainDataGrid"  ScrollViewer.HorizontalScrollBarVisibility="Disabled" VerticalGridLinesBrush="Transparent">
                 <DataGrid.Columns>
-                    <DataGridTextColumn x:Name="Id" Header="#" Binding="{Binding Id}" Width="Auto"/>
-                    <DataGridTextColumn x:Name="Fio" Header="ФИО" Binding="{Binding Fio}" Width="170">
+                    <DataGridTextColumn x:Name="Id" Header="#" Binding="{Binding Id}" Width="Auto">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="TextWrapping" Value="Wrap" />
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn x:Name="Fio" Header="ФИО" Binding="{Binding Fio}" Width="120">
                         <DataGridTextColumn.ElementStyle>
                             <Style TargetType="TextBlock">
                                 <Setter Property="TextWrapping" Value="Wrap" />
@@ -134,14 +140,20 @@
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
                     <DataGridTextColumn x:Name="Address_id" Header="Идентификатор адреса" Binding="{Binding Address_id}" Width="Auto" Visibility="Collapsed"/>
-                    <DataGridTextColumn x:Name="Address" Header="Адрес" Binding="{Binding Address}" Width="160">
+                    <DataGridTextColumn x:Name="Address" Header="Адрес" Binding="{Binding Address}" Width="140">
                         <DataGridTextColumn.ElementStyle>
                             <Style TargetType="TextBlock">
                                 <Setter Property="TextWrapping" Value="Wrap" />
                             </Style>
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
-                    <DataGridTextColumn x:Name="Reason" Header="Причина" Binding="{Binding Reason}" Width="*"/>
+                    <DataGridTextColumn x:Name="Reason" Header="Причина" Binding="{Binding Reason}" Width="*">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="TextWrapping" Value="Wrap" />
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
                     <DataGridTextColumn x:Name="Category" Header="Категория" Binding="{Binding Category}" Width="*">
                         <DataGridTextColumn.ElementStyle>
                             <Style TargetType="TextBlock">
@@ -167,19 +179,18 @@
                             </Style>
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
-                    <DataGridTextColumn x:Name="Uk_work_comment" Header="Комментарий по работам УК" Binding="{Binding Uk_work_comment}" Width="200" Visibility="Collapsed">
+                    <DataGridTextColumn x:Name="Uk_decision_text" Header="На чьей стороне проблема" Binding="{Binding Uk_decision_text}" Width="130" Visibility="Collapsed">
                         <DataGridTextColumn.ElementStyle>
                             <Style TargetType="TextBlock">
                                 <Setter Property="TextWrapping" Value="Wrap" />
                             </Style>
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
-                    <DataGridTextColumn x:Name="Uk_decision_text" Header="На чьей стороне проблема" Binding="{Binding Uk_decision_text}" Width="auto" Visibility="Collapsed"/>
                     <DataGridTextColumn x:Name="Created_time" Header="Дата создания" Binding="{Binding Created_time, StringFormat={}{0:dd.MM.yyyy HH:mm:ss}}" Width="auto"/>
                     <DataGridTextColumn x:Name="Start_time" Header="Дата начала работы" Binding="{Binding Start_time, StringFormat={}{0:dd.MM.yyyy HH:mm:ss}}" Width="140" Visibility="Collapsed"/>
                     <DataGridTextColumn x:Name="Planned_time" Header="Срок выполнения" Binding="{Binding Planned_time, StringFormat={}{0:dd.MM.yyyy HH:mm:ss}}" Width="140" Visibility="Collapsed"/>
                     <DataGridTextColumn x:Name="Closed_time" Header="Дата закрытия заявки" Binding="{Binding Closed_time, StringFormat={}{0:dd.MM.yyyy HH:mm:ss}}" Width="140" Visibility="Collapsed"/>
-                    <DataGridTextColumn x:Name="Work_comment" Header="Комментарий по работам ТСС" Binding="{Binding Work_comment}" Width="140" Visibility="Collapsed">
+                    <DataGridTextColumn x:Name="Work_comment" Header="Комментарий по работам" Binding="{Binding CompletionComment}" Width="140" Visibility="Collapsed">
                         <DataGridTextColumn.ElementStyle>
                             <Style TargetType="TextBlock">
                                 <Setter Property="TextWrapping" Value="Wrap" />

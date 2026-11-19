@@ -66,10 +66,4 @@
     <Resource Include="Resources\visible.png" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Compile Update="controls\clientsChangeDataControl.xaml.cs">
-      <SubType>Code</SubType>
-    </Compile>
-  </ItemGroup>
-
 </Project>
