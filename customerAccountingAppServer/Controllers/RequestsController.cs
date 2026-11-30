@@ -2,8 +2,6 @@ using customerAccountingAppServer.Classes;
 using customerAccountingAppServer.Classes.databaseTables;
 using Microsoft.AspNetCore.Mvc;
 using Npgsql;
-using System.Data.Common;
-using System.Transactions;
 
 namespace customerAccountingAppServer.Controllers
 {
@@ -24,7 +22,7 @@ namespace customerAccountingAppServer.Controllers
             _ukSiteClient = ukSiteClient;
         }
 
-        string sql = "SELECT cr.id, " +
+        private const string sql = "SELECT cr.id, " +
                              "CONCAT(c.last_name, ' ', c.first_name, ' ', c.middle_name) as fio, a.id, " +
                              "CONCAT('г.', a.city, ', ул.', a.street, ', ', a.house_number, ', кв.', ap.number_apartment) as address, " +
                              "r.name, " +
@@ -52,7 +50,7 @@ namespace customerAccountingAppServer.Controllers
              "WHERE (@status_id = 0 OR cr.status_id = @status_id)";
 
         [HttpGet()]
-        public async Task<ActionResult<List<ClientsRequestTable>>> GetClientsRequests([FromQuery] int? statusId)
+        public async Task<ActionResult<List<ClientsRequestTable>>> GetClientsRequests([FromQuery] int? statusId, [FromQuery] string? search)
         {
             List<ClientsRequestTable> tableData = new List<ClientsRequestTable>();
 
@@ -60,42 +58,26 @@ namespace customerAccountingAppServer.Controllers
             {
                 await con.OpenAsync();
 
-                await using (NpgsqlCommand command = new NpgsqlCommand(sql, con))
+                bool hasSearch = !string.IsNullOrWhiteSpace(search);
+
+                string query = sql;
+
+                if (hasSearch)
+                    query += " AND CONCAT(c.first_name, c.last_name, c.middle_name, a.street, " +
+"a.house_number, ap.number_apartment, cr.client_description, p.name, r.name, ct.name, reg.name) ILIKE @search";
+
+                await using (NpgsqlCommand command = new NpgsqlCommand(query, con))
                 {
                     command.Parameters.AddWithValue("@status_id", statusId ?? 0);
+
+                    if (hasSearch)
+                        command.Parameters.AddWithValue("@search", $"%{search}%");
 
                     await using (NpgsqlDataReader reader = await command.ExecuteReaderAsync())
                     {
                         while (await reader.ReadAsync())
                         {
-                            tableData.Add(new ClientsRequestTable
-                            {
-                                Id = reader.GetInt32(0),
-                                Fio = reader[1].ToString(),
-                                Address_id = reader.GetInt32(2),
-                                Address = reader[3].ToString(),
-                                Reason = reader[4].ToString(),
-                                Category = reader[5].ToString(),
-                                Regularity = reader[6].ToString(),
-                                Client_description = reader[7].ToString(),
-                                Dispatcher_description = reader[8].ToString(),
-                                Status_id = reader.IsDBNull(9) ? null : reader.GetInt32(9),
-                                Status = reader[10].ToString(),
-                                Priority_id = reader.IsDBNull(11) ? null : reader.GetInt32(11),
-                                Priority = reader.IsDBNull(12) ? "Не указан" : reader[12].ToString(),
-                                Dispatcher_id = reader.IsDBNull(13) ? null : reader.GetInt32(13),
-                                Dispatcher = reader[14].ToString(),
-                                Organization_id = reader.IsDBNull(15) ? null : reader.GetInt32(15),
-                                Organization = reader[16].ToString(),
-                                Created_time = reader.IsDBNull(17) ? null : reader.GetDateTime(17),
-                                Start_time = reader.IsDBNull(18) ? null : reader.GetDateTime(18),
-                                Planned_time = reader.IsDBNull(19) ? null : reader.GetDateTime(19),
-                                Closed_time = reader.IsDBNull(20) ? null : reader.GetDateTime(20),
-                                Organization_Comment = reader[21].ToString(),
-                                Uk_decision = reader.IsDBNull(22) ? null : reader.GetInt32(22),
-                                Work_comment = reader.IsDBNull(23) ? null : reader[23].ToString(),
-                                Uk_work_comment = reader.IsDBNull(24) ? null : reader[24].ToString()
-                            });
+                            tableData.Add(ReadClientsRequest(reader));
                         }
                     }
                     return tableData;
@@ -104,61 +86,36 @@ namespace customerAccountingAppServer.Controllers
             }
         }
 
-        [HttpGet("search")]
-        public async Task<ActionResult<List<ClientsRequestTable>>> GetClientsRequestsSearch([FromQuery] int? statusId, [FromQuery] string? search)
+        private static ClientsRequestTable ReadClientsRequest(NpgsqlDataReader reader)
         {
-            List<ClientsRequestTable> tableData = new List<ClientsRequestTable>();
-
-            await using (NpgsqlConnection con = _connection.getConnection())
+            return new ClientsRequestTable
             {
-                await con.OpenAsync();
-
-                string request = sql + " AND CONCAT(c.first_name, c.last_name, c.middle_name, a.street, " +
-                "a.house_number, ap.number_apartment, cr.client_description, p.name, r.name, ct.name, reg.name) ILIKE @search";
-
-                await using(NpgsqlCommand command = new NpgsqlCommand(request, con))
-                {
-                    command.Parameters.AddWithValue("@status_id", statusId ?? 0);
-                    command.Parameters.AddWithValue("@search", $"%{search}%");
-
-                    await using (NpgsqlDataReader reader = await command.ExecuteReaderAsync())
-                    {
-                        while (await reader.ReadAsync())
-                        {
-                            tableData.Add(new ClientsRequestTable
-                            {
-                                Id = reader.GetInt32(0),
-                                Fio = reader[1].ToString(),
-                                Address_id = reader.GetInt32(2),
-                                Address = reader[3].ToString(),
-                                Reason = reader[4].ToString(),
-                                Category = reader[5].ToString(),
-                                Regularity = reader[6].ToString(),
-                                Client_description = reader[7].ToString(),
-                                Dispatcher_description = reader[8].ToString(),
-                                Status_id = reader.IsDBNull(9) ? null : reader.GetInt32(9),
-                                Status = reader[10].ToString(),
-                                Priority_id = reader.IsDBNull(11) ? null : reader.GetInt32(11),
-                                Priority = reader.IsDBNull(12) ? "Не указан" : reader[12].ToString(),
-                                Dispatcher_id = reader.IsDBNull(13) ? null : reader.GetInt32(13),
-                                Dispatcher = reader[14].ToString(),
-                                Organization_id = reader.IsDBNull(15) ? null : reader.GetInt32(15),
-                                Organization = reader[16].ToString(),
-                                Created_time = reader.IsDBNull(17) ? null : reader.GetDateTime(17),
-                                Start_time = reader.IsDBNull(18) ? null : reader.GetDateTime(18),
-                                Planned_time = reader.IsDBNull(19) ? null : reader.GetDateTime(19),
-                                Closed_time = reader.IsDBNull(20) ? null : reader.GetDateTime(20),
-                                Organization_Comment = reader[21].ToString(),
-                                Uk_decision = reader.IsDBNull(22) ? null : reader.GetInt32(22),
-                                Work_comment = reader.IsDBNull(23) ? null : reader[23].ToString(),
-                                Uk_work_comment = reader.IsDBNull(24) ? null : reader[24].ToString()
-                            });
-                        }
-                    }
-                    return tableData;
-                }
-
-            }
+                Id = reader.GetInt32(0),
+                Fio = reader[1].ToString(),
+                Address_id = reader.GetInt32(2),
+                Address = reader[3].ToString(),
+                Reason = reader[4].ToString(),
+                Category = reader[5].ToString(),
+                Regularity = reader[6].ToString(),
+                Client_description = reader[7].ToString(),
+                Dispatcher_description = reader[8].ToString(),
+                Status_id = reader.IsDBNull(9) ? null : reader.GetInt32(9),
+                Status = reader[10].ToString(),
+                Priority_id = reader.IsDBNull(11) ? null : reader.GetInt32(11),
+                Priority = reader.IsDBNull(12) ? "Не указан" : reader[12].ToString(),
+                Dispatcher_id = reader.IsDBNull(13) ? null : reader.GetInt32(13),
+                Dispatcher = reader[14].ToString(),
+                Organization_id = reader.IsDBNull(15) ? null : reader.GetInt32(15),
+                Organization = reader[16].ToString(),
+                Created_time = reader.IsDBNull(17) ? null : reader.GetDateTime(17),
+                Start_time = reader.IsDBNull(18) ? null : reader.GetDateTime(18),
+                Planned_time = reader.IsDBNull(19) ? null : reader.GetDateTime(19),
+                Closed_time = reader.IsDBNull(20) ? null : reader.GetDateTime(20),
+                Organization_Comment = reader[21].ToString(),
+                Uk_decision = reader.IsDBNull(22) ? null : reader.GetInt32(22),
+                Work_comment = reader.IsDBNull(23) ? null : reader[23].ToString(),
+                Uk_work_comment = reader.IsDBNull(24) ? null : reader[24].ToString()
+            };
         }
 
         [HttpPost]
@@ -173,9 +130,17 @@ namespace customerAccountingAppServer.Controllers
 
                 int currentStatusId;
                 int? currentUkDecision;
+                int? currentPriorityId;
+                string? currentPriorityName;
+                DateTime? currentPlannedTime;
+                string? currentDispatcherDescription;
 
                 await using (NpgsqlCommand checkCommand = new NpgsqlCommand(
-                    "SELECT status_id, uk_decision FROM clients_requests WHERE id = @id",
+                    "SELECT cr.status_id, cr.uk_decision, cr.priority_id, p.name AS priority_name, " +
+                    "cr.planned_completion_time, cr.dispatcher_description " +
+                    "FROM clients_requests cr " +
+                    "LEFT JOIN priorities p ON p.id = cr.priority_id " +
+                    "WHERE cr.id = @id",
                     con))
                 {
                     checkCommand.Parameters.AddWithValue("@id", ClientData.Id);
@@ -188,49 +153,22 @@ namespace customerAccountingAppServer.Controllers
                         }
 
                         currentStatusId = reader.IsDBNull(0) ? 0 : reader.GetInt32(0);
-
                         currentUkDecision = reader.IsDBNull(1) ? null : reader.GetInt32(1);
+                        currentPriorityId = reader.IsDBNull(2) ? null : reader.GetInt32(2);
+                        currentPriorityName = reader.IsDBNull(3) ? null : reader.GetString(3);
+                        currentPlannedTime = reader.IsDBNull(4) ? null : reader.GetDateTime(4);
+                        currentDispatcherDescription = reader.IsDBNull(5) ? null : reader.GetString(5);
                     }
                 }
 
-                if (currentStatusId == 1 && ClientData.Status_id != 1 && ClientData.Status_id != 2)
-                {
-                    return BadRequest(new
-                    {
-                        message = "Из статуса «Новая» можно перевести только в «Направлено в УК»."
-                    });
-                }
+                string? statusValidationError = RequestStatusValidator.Validate(
+                    currentStatusId,
+                    currentUkDecision,
+                    ClientData.Status_id);
 
-                if (currentStatusId == 3 && currentUkDecision != 1 && currentUkDecision != 2)
+                if (statusValidationError != null)
                 {
-                    return BadRequest(new
-                    {
-                        message = "Для заявки с ответом УК не указана ответственная сторона."
-                    });
-                }
-
-                if (currentStatusId == 3 && ClientData.Status_id != 4)
-                {
-                    return BadRequest(new
-                    {
-                        message = "Из статуса «Получен ответ от УК» можно перевести только в «В работе»."
-                    });
-                }
-
-                if (currentStatusId == 4 && ClientData.Status_id != 4)
-                {
-                    return BadRequest(new
-                    {
-                        message = "Статус «В работе» изменяется автоматически после ответа по работам."
-                    });
-                }
-
-                if (currentStatusId == 5 && ClientData.Status_id != 5)
-                {
-                    return BadRequest(new
-                    {
-                        message = "Выполненную заявку нельзя перевести в другой статус."
-                    });
+                    return BadRequest(new { message = statusValidationError });
                 }
 
                 string request = "UPDATE clients_requests SET " +
@@ -260,7 +198,7 @@ namespace customerAccountingAppServer.Controllers
                     command.Parameters.AddWithValue("@id", ClientData.Id);
                     command.Parameters.AddWithValue("@status_id", ClientData.Status_id ?? 0);
                     command.Parameters.AddWithValue("@priority_id", (object?)ClientData.Priority_id ?? DBNull.Value);
-                    command.Parameters.AddWithValue("@dispatcher_id", (object ?)ClientData.Dispatcher_id ?? DBNull.Value);
+                    command.Parameters.AddWithValue("@dispatcher_id", (object?)ClientData.Dispatcher_id ?? DBNull.Value);
                     command.Parameters.AddWithValue("@organization_id", (object?)ClientData.Organization_id ?? DBNull.Value);
                     command.Parameters.AddWithValue("@planned_completion_time", (object?)ClientData.Planned_time ?? DBNull.Value);
                     command.Parameters.AddWithValue("@dispatcher_description", (object?)ClientData.Dispatcher_description ?? DBNull.Value);
@@ -272,14 +210,67 @@ namespace customerAccountingAppServer.Controllers
                     if (isRequestExists == 0)
                         return NotFound();
 
-                    if (ClientData.Status_id.HasValue && currentStatusId != ClientData.Status_id.Value)
-                        await AddRequestCommentAsync(con, transaction, ClientData.Id, "SYSTEM", "status", "Статус изменён", currentStatusId,ClientData.Status_id);
+                    List<string> changes = new List<string>();
+
+                    if (currentPriorityId != ClientData.Priority_id)
+                    {
+                        string oldPriority = currentPriorityName ?? "не указан";
+                        string newPriority = ClientData.Priority ?? "не указан";
+
+                        changes.Add($"приоритет: {oldPriority} → {newPriority}");
+                    }
+
+                    if (currentPlannedTime != ClientData.Planned_time)
+                    {
+                        string oldDate = currentPlannedTime?.ToString("dd.MM.yyyy") ?? "не указан";
+                        string newDate = ClientData.Planned_time?.ToString("dd.MM.yyyy") ?? "не указан";
+
+                        changes.Add($"срок: {oldDate} → {newDate}");
+                    }
+
+                    if (currentDispatcherDescription != ClientData.Dispatcher_description)
+                    {
+                        changes.Add("комментарий диспетчера изменён");
+                    }
+
+                    if (changes.Count > 0)
+                    {
+                        string changeText = "Изменены параметры: " + Environment.NewLine + string.Join(Environment.NewLine, changes);
+
+                        await AddRequestCommentAsync(con, transaction, ClientData.Id, "TSS", "change", changeText, currentStatusId, ClientData.Status_id);
+                    }
+                    else if (ClientData.Status_id.HasValue && currentStatusId != ClientData.Status_id.Value)
+                    {
+                        if (currentStatusId == 3 && ClientData.Status_id == 4 && currentUkDecision is 1 or 2)
+                        {
+                            string historyText = currentUkDecision == 1
+                                ? "Проблема на стороне УК"
+                                : "Проблема на нашей стороне";
+
+                            await AddRequestCommentAsync(con, transaction, ClientData.Id, "SYSTEM", "status", historyText, currentStatusId, ClientData.Status_id);
+                        }
+                        else
+                        {
+                            await AddRequestCommentAsync(con, transaction, ClientData.Id, "SYSTEM", "status", "Статус изменён", currentStatusId, ClientData.Status_id);
+                        }
+                    }
 
                     await transaction.CommitAsync();
 
                     if (ClientData.Status_id == 2)
                     {
                         await _ukSiteClient.SendRequestAsync(ClientData.Id);
+                    }
+
+                    if (ClientData.Status_id == 4 && currentUkDecision == 1)
+                    {
+                        await _ukSiteClient.UpdateWorkDataAsync(
+                            ClientData.Id,
+                            ClientData.Priority_id,
+                            ClientData.Priority,
+                            ClientData.Planned_time,
+                            ClientData.Dispatcher_description
+                        );
                     }
 
                     return Ok();
@@ -401,7 +392,9 @@ namespace customerAccountingAppServer.Controllers
                             return NotFound();
                         }
                     }
-                    await AddRequestCommentAsync(con, transaction,data.RequestId, "UK", "response", comment, currentStatusId, 3);
+                    string historyText = data.UkDecision == 1 ? "Проблема на стороне УК" : "Проблема на нашей стороне";
+
+                    await AddRequestCommentAsync(con, transaction,data.RequestId, "UK", "response", historyText, currentStatusId, 3);
                     await transaction.CommitAsync();
                 }
                 catch
@@ -457,7 +450,9 @@ namespace customerAccountingAppServer.Controllers
                             return NotFound();
                         }
                     }
-                    await AddRequestCommentAsync(con, transaction,data.RequestId, "UK", commentType, workComment, 4, newStatusId);
+                    string historyText = data.UkDecision == 2 ? "Проблема на нашей стороне" : "Проблема на стороне УК";
+
+                    await AddRequestCommentAsync(con, transaction,data.RequestId, "UK", commentType, historyText, 4, newStatusId);
                     await transaction.CommitAsync();
                 }
                 catch

@@ -102,6 +102,79 @@ namespace customerAccountingAppServer.Classes
             }
         }
 
+        public async Task<bool> UpdateWorkDataAsync(
+            int requestId,
+            int? priorityId,
+            string? priority,
+            DateTime? plannedCompletionTime,
+            string? dispatcherDescription)
+        {
+            try
+            {
+                UkSiteTarget? target = await GetTargetAsync(requestId);
+
+                if (target == null)
+                {
+                    return false;
+                }
+
+                string? baseUrl = _configuration[$"UkSites:{target.OrganizationId}"];
+
+                if (string.IsNullOrWhiteSpace(baseUrl) ||
+                    !Uri.TryCreate(baseUrl, UriKind.Absolute, out Uri? baseUri) ||
+                    baseUri.Scheme != Uri.UriSchemeHttp &&
+                    baseUri.Scheme != Uri.UriSchemeHttps)
+                {
+                    _logger.LogWarning(
+                        "Не настроен или некорректен адрес сайта УК для организации {OrganizationId}.",
+                        target.OrganizationId);
+
+                    return false;
+                }
+
+                var payload = new
+                {
+                    sourceRequestId = requestId,
+                    priorityId,
+                    priority,
+                    plannedCompletionTime,
+                    dispatcherDescription
+                };
+
+                HttpClient client = _httpClientFactory.CreateClient();
+                client.Timeout = TimeSpan.FromSeconds(10);
+
+                string url = $"{baseUri.ToString().TrimEnd('/')}/api/uk/requests/work-data";
+
+                HttpResponseMessage response = await client.PostAsJsonAsync(url, payload);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning(
+                        "Сайт УК вернул {StatusCode} при обновлении данных заявки {RequestId}.",
+                        (int)response.StatusCode,
+                        requestId);
+
+                    return false;
+                }
+
+                _logger.LogInformation(
+                    "Данные заявки {RequestId} обновлены на сайте УК.",
+                    requestId);
+
+                return true;
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(
+                    exception,
+                    "Не удалось обновить данные заявки {RequestId} на сайте УК.",
+                    requestId);
+
+                return false;
+            }
+        }
+
         private async Task<UkSiteTarget?> GetTargetAsync(int requestId)
         {
             const string sql = """

@@ -37,17 +37,8 @@ namespace finalExam_diplom_.controls
         private async void ShowDataGridnformations()
         {
             GetClientsRequestsTable client = new GetClientsRequestsTable();
-
-            if (string.IsNullOrWhiteSpace(mainTextBox.Text))
-            {
-                List<ClientsRequestTable> dataStatus = await client.GetClientsRequestsAsync(Convert.ToInt32(mainComboBox.SelectedValue));
-                mainDataGrid.ItemsSource = dataStatus;
-            }
-            else
-            {
-                List<ClientsRequestTable> dataStatus = await client.GetClientsRequestsSearchAsync(Convert.ToInt32(mainComboBox.SelectedValue), mainTextBox.Text);
-                mainDataGrid.ItemsSource = dataStatus;
-            }
+            List<ClientsRequestTable> dataStatus = await client.GetClientsRequestsAsync(Convert.ToInt32(mainComboBox.SelectedValue), mainTextBox.Text);
+            mainDataGrid.ItemsSource = dataStatus;
         }
 
         private void UpdateVisible()

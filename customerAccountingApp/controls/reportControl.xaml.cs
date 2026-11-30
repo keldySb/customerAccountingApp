@@ -153,9 +153,10 @@ namespace finalExam_diplom_.controls
 
             CountAllRequests.Text = currentStatistic.Total.ToString();
             CountNewRequests.Text = currentStatistic.New.ToString();
-            CountWorkRequests.Text = (currentStatistic.InWork + currentStatistic.SentUK + currentStatistic.GetAnswerFromUK).ToString();
+            CountWorkRequests.Text = currentStatistic.InWork.ToString();
             CountFinishRequests.Text = currentStatistic.Finished.ToString();
             CountUkRequests.Text = currentStatistic.SentUK.ToString(); 
+            CountUkGetResponse.Text = currentStatistic.GetAnswerFromUK.ToString();
 
             for (int i = 0; i < tablePriorities.Count; i++)
             {
@@ -175,9 +176,10 @@ namespace finalExam_diplom_.controls
             if (currentStatistic.Total > 0)
             {
                 currentStatistic.HighPriorityPercent = currentStatistic.HighPriority * 100.0 / currentStatistic.Total;
-                currentStatistic.UKPercent = currentStatistic.SentUK * 100.0 / currentStatistic.Total; ;
                 currentStatistic.NewPercent = currentStatistic.New * 100.0 / currentStatistic.Total;
-                currentStatistic.WorkPercent = (currentStatistic.InWork + currentStatistic.SentUK + currentStatistic.GetAnswerFromUK) * 100.0 / currentStatistic.Total;
+                currentStatistic.SentUkPercent = currentStatistic.SentUK * 100.0 / currentStatistic.Total; 
+                currentStatistic.GetUkAnswerPercent = currentStatistic.GetAnswerFromUK * 100.0 / currentStatistic.Total;
+                currentStatistic.WorkPercent = currentStatistic.InWork * 100.0 / currentStatistic.Total;
                 currentStatistic.FinishedPercent = currentStatistic.Finished * 100.0 / currentStatistic.Total;
             }
 
@@ -195,9 +197,11 @@ namespace finalExam_diplom_.controls
                 $"     Не указан — {currentStatistic.NonePriority}\n\n" +
                 $"3. Дополнительные показатели:\n" +
                 $"     Доля новых заявок — {Math.Round(currentStatistic.NewPercent)}%.\n" +
-                $"     Доля завершённых заявок — {Math.Round(currentStatistic.FinishedPercent)}%.\n" +
+                $"     Доля заявок, направленных в УК — {Math.Round(currentStatistic.SentUkPercent)}%.\n" +
+                $"     Доля заявок с полученным ответом от УК — {Math.Round(currentStatistic.GetUkAnswerPercent)}%.\n" +
                 $"     Доля заявок, находящихся в работе — {Math.Round(currentStatistic.WorkPercent)}%.\n" +
-                $"     Доля заявок с высоким приоритетом — {Math.Round(currentStatistic.HighPriorityPercent)}%.";
+                $"     Доля заявок с высоким приоритетом — {Math.Round(currentStatistic.HighPriorityPercent)}%.\n" +
+                $"     Доля завершённых заявок — {Math.Round(currentStatistic.FinishedPercent)}%.";
             statistic = currentStatistic;
         }
 
@@ -240,7 +244,6 @@ namespace finalExam_diplom_.controls
 
         private void PrintButton_Click(object sender, RoutedEventArgs e)
         {
-            CurrentUser user = new CurrentUser();
             DateTime currentDate = DateTime.Now;
 
             string templatePath = @"C:\gitProjects\customerAccountingApp\requestsPattern.docx";
@@ -255,10 +258,11 @@ namespace finalExam_diplom_.controls
                 { "<COUNTWORK>", statistic.InWork.ToString() },
                 { "<COUNTFINISH>", CountFinishRequests.Text },
 
-                { "<FINISHPERCENT>", Math.Round(statistic.FinishedPercent).ToString() },
-                { "<WORKPERCENT>", Math.Round(statistic.WorkPercent).ToString() },
                 { "<NEWPERCENT>", Math.Round(statistic.NewPercent).ToString() },
-                { "<UKPERCENT>", Math.Round(statistic.UKPercent).ToString() },
+                { "<SENTUKPERCENT>", Math.Round(statistic.SentUkPercent).ToString() },
+                { "<GETUKANSWERPERCENT>", Math.Round(statistic.GetUkAnswerPercent).ToString() },
+                { "<WORKPERCENT>", Math.Round(statistic.WorkPercent).ToString() },
+                { "<FINISHPERCENT>", Math.Round(statistic.FinishedPercent).ToString() },
 
                 { "<COUNTLOW>", statistic.LowPriority.ToString() },
                 { "<COUNTMIDDLE>", statistic.MiddlePriority.ToString() },

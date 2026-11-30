@@ -141,7 +141,7 @@
                         <StackPanel Orientation="Horizontal">
                             <Image Source="/Resources/clear date.png" Width="20" Height="20"  Margin="0,0,15,0"/>
 
-                            <TextBlock Text="Сбросить дату" Foreground="#25272B" FontSize="16" Margin="0"/>
+                            <TextBlock Text="Сбросить даты" Foreground="#25272B" FontSize="16" Margin="0"/>
                         </StackPanel>
                     </Button>
                 </StackPanel>
@@ -192,6 +192,7 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0" Orientation="Vertical" Margin="0,0,10,0" Background="White">
                     <Label x:Name="AllRequests" Content="Все обращения: "/>
@@ -203,19 +204,24 @@
                     <TextBlock x:Name="CountNewRequests" Text="0" FontSize="25" FontWeight="Bold" Margin="20,0,0,0"/>
                 </StackPanel>
 
-                <StackPanel  Grid.Column="2" Orientation="Vertical" Margin="5,0,10,0" Background="White">
-                    <Label x:Name="FinishRequests" Content="Завершенные обращения: "/>
-                    <TextBlock x:Name="CountFinishRequests" Text="0" FontSize="25" FontWeight="Bold" Margin="20,0,0,0"/>
+                <StackPanel Grid.Column="2" Orientation="Vertical" Margin="5,0,10,0" Background="White">
+                    <Label x:Name="UkRequests" Content="Переданные обращения: "/>
+                    <TextBlock x:Name="CountUkRequests" Text="0" FontSize="25" FontWeight="Bold" Margin="20,0,0,0"/>
                 </StackPanel>
 
                 <StackPanel Grid.Column="3" Orientation="Vertical" Margin="5,0,10,0" Background="White">
+                    <Label x:Name="UkGetResponse" Content="Полученный ответ по обращениям: "/>
+                    <TextBlock x:Name="CountUkGetResponse" Text="0" FontSize="25" FontWeight="Bold" Margin="20,0,0,0"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="4" Orientation="Vertical" Margin="5,0,10,0" Background="White">
                     <Label x:Name="WorkRequests" Content="Обращений в работе: "/>
                     <TextBlock x:Name="CountWorkRequests" Text="0" FontSize="25" FontWeight="Bold" Margin="20,0,0,0"/>
                 </StackPanel>
 
-                <StackPanel Grid.Column="4" Orientation="Vertical" Margin="5,0,0,0" Background="White">
-                    <Label x:Name="UkRequests" Content="Переданные обращения: "/>
-                    <TextBlock x:Name="CountUkRequests" Text="0" FontSize="25" FontWeight="Bold" Margin="20,0,0,0"/>
+                <StackPanel  Grid.Column="5" Orientation="Vertical" Margin="5,0,10,0" Background="White">
+                    <Label x:Name="FinishRequests" Content="Завершенные обращения: "/>
+                    <TextBlock x:Name="CountFinishRequests" Text="0" FontSize="25" FontWeight="Bold" Margin="20,0,0,0"/>
                 </StackPanel>
             </Grid>
         </Border>

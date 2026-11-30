@@ -1,5 +1,6 @@
 ﻿using customerAccountingAppServer.Classes;
 using customerAccountingAppServer.Classes.databaseTables;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Npgsql;
 
@@ -50,61 +51,7 @@ namespace customerAccountingAppServer.Controllers
             }
         }
 
-
-        [HttpGet("priorities")]
-        public async Task<ActionResult<List<DictionaryItems>>> GetPriority()
-        {
-            List<DictionaryItems> tableData = new List<DictionaryItems>();
-
-            await using(NpgsqlConnection con = _connection.getConnection())
-            {
-                await con.OpenAsync();
-
-                await using(NpgsqlCommand command = new NpgsqlCommand("SELECT id, name FROM priorities", con))
-                {
-                    await using (NpgsqlDataReader reader = await command.ExecuteReaderAsync())
-                    {
-                        while (await reader.ReadAsync())
-                        {
-                            tableData.Add(new DictionaryItems(
-                                reader.GetInt32(0),
-                                reader[1].ToString()));
-                        }
-                    }
-                    return Ok(tableData);
-                }
-            }
-        }
-
-        [HttpGet("managers")]
-        public async Task<ActionResult<List<DictionaryItems>>> GetManager()
-        {
-            List<DictionaryItems> tableData = new List<DictionaryItems>();
-
-            await using(NpgsqlConnection con = _connection.getConnection())
-            {
-                await con.OpenAsync();
-
-                await using(NpgsqlCommand command = new NpgsqlCommand("SELECT d.id ," +
-                                    " CONCAT_WS(' ', d.last_name, d.first_name, d.middle_name) AS name" +
-                                    " FROM dispatchers d", con))
-                {
-                    await using (NpgsqlDataReader reader = await command.ExecuteReaderAsync())
-                    {
-                        while (await reader.ReadAsync())
-                        {
-                            tableData.Add(new DictionaryItems(
-                                reader.GetInt32(0),
-                                reader[1].ToString()));
-                        }
-                    }
-                    return Ok(tableData);
-                }
-            }
-        }
-
-        [HttpGet("reasons")]
-        public async Task<ActionResult<List<DictionaryItems>>> GetReason()
+        private async Task<List<DictionaryItems>> GetBody(string sql)
         {
             List<DictionaryItems> tableData = new List<DictionaryItems>();
 
@@ -112,7 +59,7 @@ namespace customerAccountingAppServer.Controllers
             {
                 await con.OpenAsync();
 
-                await using (NpgsqlCommand command = new NpgsqlCommand("SELECT id, name FROM reasons", con))
+                await using (NpgsqlCommand command = new NpgsqlCommand(sql, con))
                 {
                     await using (NpgsqlDataReader reader = await command.ExecuteReaderAsync())
                     {
@@ -123,9 +70,30 @@ namespace customerAccountingAppServer.Controllers
                                 reader[1].ToString()));
                         }
                     }
-                    return Ok(tableData);
+                    return tableData;
                 }
             }
+        }
+
+
+        [HttpGet("priorities")]
+        public async Task<ActionResult<List<DictionaryItems>>> GetPriority()
+        {
+            return Ok(await GetBody("SELECT id, name FROM priorities"));
+        }
+
+        [HttpGet("managers")]
+        public async Task<ActionResult<List<DictionaryItems>>> GetManager()
+        {
+            return Ok(await GetBody("SELECT d.id ," +
+                                    " CONCAT_WS(' ', d.last_name, d.first_name, d.middle_name) AS name" +
+                                    " FROM dispatchers d"));
+        }
+
+        [HttpGet("reasons")]
+        public async Task<ActionResult<List<DictionaryItems>>> GetReason()
+        {
+            return Ok(await GetBody("SELECT id, name FROM reasons"));
         }
 
         [HttpGet("categories")]

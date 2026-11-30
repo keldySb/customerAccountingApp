@@ -36,4 +36,3 @@ C:\gitProjects\customerAccountingAppServer\obj\Debug\net8.0\refint\customerAccou
 C:\gitProjects\customerAccountingAppServer\obj\Debug\net8.0\customerAccountingAppServer.pdb
 C:\gitProjects\customerAccountingAppServer\obj\Debug\net8.0\customerAccountingAppServer.genruntimeconfig.cache
 C:\gitProjects\customerAccountingAppServer\obj\Debug\net8.0\ref\customerAccountingAppServer.dll
-C:\gitProjects\customerAccountingAppServer\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt

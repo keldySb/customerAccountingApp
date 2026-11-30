@@ -1,8 +1,6 @@
 ﻿using finalExam_diplom_.classes.databaseTables;
-using Npgsql;
 using System.Net.Http;
 using System.Net.Http.Json;
-using System.Windows;
 
 namespace finalExam_diplom_.classes
 {
@@ -13,16 +11,15 @@ namespace finalExam_diplom_.classes
             BaseAddress = new Uri("https://localhost:7070/")
         };
 
-        public async Task<List<ClientsRequestTable>> GetClientsRequestsAsync(int? statusId)
+        public async Task<List<ClientsRequestTable>> GetClientsRequestsAsync(int? statusId, string? search = null)
         {
-            var status = await _httpClient.GetFromJsonAsync<List<ClientsRequestTable>>($"api/requests?statusId={statusId}");
-            return status ?? new List<ClientsRequestTable>();
-        }
+            string url = $"api/requests?statusId={statusId}";
+            if (!string.IsNullOrWhiteSpace(search))
+                url += $"&search={Uri.EscapeDataString(search)}";
 
-        public async Task<List<ClientsRequestTable>> GetClientsRequestsSearchAsync(int? statusId, string? search)
-        {
-            var status = await _httpClient.GetFromJsonAsync<List<ClientsRequestTable>>($"api/requests/search?statusId={statusId}&search={Uri.EscapeDataString(search)}");
-            return status ?? new List<ClientsRequestTable>();
+
+            var data = await _httpClient.GetFromJsonAsync<List<ClientsRequestTable>>(url);
+            return data ?? new List<ClientsRequestTable>();
         }
     }
 }

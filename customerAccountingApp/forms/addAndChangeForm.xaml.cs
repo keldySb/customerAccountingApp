@@ -159,6 +159,7 @@ namespace finalExam_diplom_.forms
                     NewData.Id = _clientData.Id;
                     NewData.Status_id = (int)statusComboBox.SelectedValue;
                     NewData.Priority_id = (int)priorityComboBox.SelectedValue;
+                    NewData.Priority = priorityComboBox.Text;
                     NewData.Dispatcher_id = _clientData.Dispatcher_id ?? CurrentUser.Id;
                     NewData.Organization_id = _clientData.Organization_id;
                     NewData.Planned_time = plannedTimeDatePicker.SelectedDate;
@@ -168,13 +169,9 @@ namespace finalExam_diplom_.forms
                     var statusRequest = await _httpClient.PostAsJsonAsync("api/requests", NewData);
 
                     if (statusRequest.IsSuccessStatusCode)
-                    {
                         Close();
-                    }
                     else
-                    {
                         MessageBox.Show("Не удалось сохранить изменения");
-                    }
                 }
                 else { MessageBox.Show("Срок выполенения не может быть меньше текущей даты"); }
 

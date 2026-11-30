@@ -15,6 +15,7 @@ namespace customerAccountingAppServer.Controllers
             _connection = connection;
         }
 
+
         [HttpGet("statuses")]
         public async Task<ActionResult<List<DiagramClass>>> GetCountRequests([FromQuery] DateTime? dateFrom, [FromQuery] DateTime? dateTo, [FromQuery] string? reason, [FromQuery] string? category)
         {

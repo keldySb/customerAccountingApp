@@ -1,9 +1,6 @@
 ﻿using finalExam_diplom_.classes.databaseTables;
-using LiveChartsCore;
-using LiveChartsCore.SkiaSharpView;
 using System.Net.Http;
 using System.Net.Http.Json;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace finalExam_diplom_.classes
 {

@@ -19,6 +19,23 @@ namespace finalExam_diplom_.forms
             if (PasswordBox.Visibility == Visibility.Collapsed)
                 PasswordBox.Password = PasswordTextBox.Text;
 
+            string login = LoginTextBox.Text.Trim();
+            string password = PasswordBox.Password;
+
+            if (string.IsNullOrWhiteSpace(login))
+            {
+                MessageBox.Show("Введите логин");
+                LoginTextBox.Focus();
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(password))
+            {
+                MessageBox.Show("Введите пароль");
+                PasswordBox.Focus();
+                return;
+            }
+
             var auth = new AuthClient();
 
             try
@@ -26,6 +43,7 @@ namespace finalExam_diplom_.forms
                 DispatchersTable? users = await auth.LoginAsync(
                             LoginTextBox.Text,
                             PasswordBox.Password);
+
                 if (users != null)
                 {
                     CurrentUser.Id = users.Id;
